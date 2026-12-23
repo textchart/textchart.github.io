@@ -1,0 +1,12 @@
+node_modules/
+out/
+.DS_Store
+
+# build output — the site is an artifact, not a commit
+/index.html
+/docs/
+/zh/
+/style.css
+/sitemap.xml
+/robots.txt
+/llms.txt

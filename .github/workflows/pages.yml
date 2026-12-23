@@ -1,0 +1,66 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # the character backend and the example documents live in the code
+      # repository — the site borrows them, it does not own them
+      - name: Check out the code repository
+        run: git clone --depth 1 https://github.com/textchart/textchart.git ../textchart
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the character backend
+        run: cargo build --release --locked --manifest-path ../textchart/backend/Cargo.toml
+
+      # the demos are rendered by the backend; the site serves its output
+      - name: Render the demos
+        env:
+          TEXTCHART_DEMOS: ${{ github.workspace }}/../textchart/demos
+        run: node ../textchart/scripts/render-demos.mjs
+
+      - name: The demo snapshots must be current
+        run: |
+          git -C ../textchart diff --exit-code -- demos/out || (echo "demos/out is stale — run 'npm run demo' in textchart/textchart and commit" && exit 1)
+
+      - run: npm run build
+        env:
+          TEXTCHART_OUT: out
+          TEXTCHART_DEMOS: ${{ github.workspace }}/../textchart/demos
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

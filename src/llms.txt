@@ -9,11 +9,13 @@ The site: https://textchart.github.io
 ## Pages
 
 - https://textchart.github.io/ — what your numbers can look like without a renderer
-- https://textchart.github.io/docs/forms/ — the twelve character charts, picked by the shape of your data
-- https://textchart.github.io/docs/rules/ — the traps that have actually bitten us, and the fix for each
-- https://textchart.github.io/docs/practice/ — one statistics table through three places
-- https://textchart.github.io/docs/limits/ — where characters stop working, and what to use instead (draw)
+- https://textchart.github.io/docs/capabilities/ — everything it can draw: the forms, the flags, the conventions
+- https://textchart.github.io/docs/textchart/ — the character charts, picked by the shape of your data
+- https://textchart.github.io/docs/emojichart/ — the same forms in emoji, and what emoji costs
 - https://textchart.github.io/docs/ascii-diagram/ — architecture diagrams, trees and matrices in box-drawing characters
+- https://textchart.github.io/docs/rules/ — the traps that have actually bitten us, and the fix for each
+- https://textchart.github.io/docs/practice/ — where the chart goes: release notes, an issue, a README
+- https://textchart.github.io/docs/limits/ — where characters stop working, and what to use instead (draw)
 - Chinese: https://textchart.github.io/zh/ and https://textchart.github.io/zh/docs/
 
 ## The skill (for agents)
@@ -30,7 +32,7 @@ is a restricted profile of x-cmd/draw's `?d=` payload, so the same document
 renders as SVG there and as characters here; the extension half covers the
 shapes draw has no type for.
 
-- https://github.com/textchart/textchart.github.io/tree/main/spec
+- https://github.com/textchart/textchart/tree/main/spec
 - Example documents: https://github.com/textchart/textchart.github.io/tree/main/demos
 
 ```json

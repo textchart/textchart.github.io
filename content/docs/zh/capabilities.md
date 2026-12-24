@@ -78,8 +78,8 @@ $ textchart kinds
 
 `textchart/v1` 是一份 JSON，好几个后端读它：这里读出字符，draw 读出 SVG（`?d=`），mermaid 读出源码。数据那半是 draw 载荷的受限 profile，扩展那半补上 draw 没有的形状。
 
-- 完整规格：[`spec/README.md`](https://github.com/textchart/textchart.github.io/blob/main/spec/README.md)
-- 样例文档：[`demos/`](https://github.com/textchart/textchart.github.io/tree/main/demos)
+- 完整规格：[`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md)
+- 样例文档：[`demos/`](https://github.com/textchart/textchart/tree/main/demos)
 
 ## 收一句
 

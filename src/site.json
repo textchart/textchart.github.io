@@ -5,7 +5,7 @@
     "zh": "在纯文本里活下来的数据可视化。"
   },
   "site": "https://textchart.github.io",
-  "repo": "https://github.com/textchart/textchart.github.io",
+  "repo": "https://github.com/textchart/textchart",
   "groups": [
     {
       "id": "how",
@@ -49,15 +49,15 @@
     "en": [
       {
         "label": "GitHub",
-        "href": "https://github.com/textchart/textchart.github.io"
+        "href": "https://github.com/textchart/textchart"
       },
       {
         "label": "Spec",
-        "href": "https://github.com/textchart/textchart.github.io/tree/main/spec"
+        "href": "https://github.com/textchart/textchart/tree/main/spec"
       },
       {
         "label": "Backend",
-        "href": "https://github.com/textchart/textchart.github.io/tree/main/backend"
+        "href": "https://github.com/textchart/textchart/tree/main/backend"
       },
       {
         "label": "llms.txt",
@@ -67,15 +67,15 @@
     "zh": [
       {
         "label": "GitHub",
-        "href": "https://github.com/textchart/textchart.github.io"
+        "href": "https://github.com/textchart/textchart"
       },
       {
         "label": "Spec",
-        "href": "https://github.com/textchart/textchart.github.io/tree/main/spec"
+        "href": "https://github.com/textchart/textchart/tree/main/spec"
       },
       {
         "label": "后端",
-        "href": "https://github.com/textchart/textchart.github.io/tree/main/backend"
+        "href": "https://github.com/textchart/textchart/tree/main/backend"
       },
       {
         "label": "llms.txt",

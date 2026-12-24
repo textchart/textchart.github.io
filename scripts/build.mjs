@@ -174,7 +174,7 @@ function mermaidSource(name) {
 function datalink(name) {
   const spec = demoSpec(name);
   if (!spec) return null;
-  return `https://github.com/textchart/textchart.github.io/blob/main/demos/${name}.json`;
+  return `https://github.com/textchart/textchart/blob/main/demos/${name}.json`;
 }
 
 function expand(content, lang = 'en') {

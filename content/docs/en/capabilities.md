@@ -79,8 +79,8 @@ A gantt task **without a fixed date** is not drawn at all — the output says ho
 
 `textchart/v1` is one JSON document that several backends read: characters here, SVG through [draw](https://x-cmd.com/draw) (`?d=`), mermaid source. The data half is a restricted profile of draw's payload; the extension half covers the shapes draw has no type for.
 
-- The full specification: [`spec/README.md`](https://github.com/textchart/textchart.github.io/blob/main/spec/README.md)
-- Example documents: [`demos/`](https://github.com/textchart/textchart.github.io/tree/main/demos)
+- The full specification: [`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md)
+- Example documents: [`demos/`](https://github.com/textchart/textchart/tree/main/demos)
 
 ## The one line to remember
 

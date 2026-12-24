@@ -112,7 +112,7 @@ $ textchart render demos/gonet-code-stats.json    # 按文档里的 type 画
 
 
 
-> 完整的字段定义在 [`spec/README.md`](https://github.com/textchart/textchart.github.io/blob/main/spec/README.md)，可运行的例子在 [`demos/`](https://github.com/textchart/textchart.github.io/tree/main/demos)。
+> 完整的字段定义在 [`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md)，可运行的例子在 [`demos/`](https://github.com/textchart/textchart/tree/main/demos)。
 
 ---
 

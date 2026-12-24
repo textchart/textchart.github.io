@@ -113,7 +113,7 @@ Shared options: `--mode block|emoji`, `--width N`, `--height N` (lines), `--cell
 
 
 
-> The full field list is in [`spec/README.md`](https://github.com/textchart/textchart.github.io/blob/main/spec/README.md); runnable examples are in [`demos/`](https://github.com/textchart/textchart.github.io/tree/main/demos).
+> The full field list is in [`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md); runnable examples are in [`demos/`](https://github.com/textchart/textchart/tree/main/demos).
 
 ---
 

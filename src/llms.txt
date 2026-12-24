@@ -33,7 +33,7 @@ renders as SVG there and as characters here; the extension half covers the
 shapes draw has no type for.
 
 - https://github.com/textchart/textchart/tree/main/spec
-- Example documents: https://github.com/textchart/textchart.github.io/tree/main/demos
+- Example documents: https://github.com/textchart/textchart/tree/main/demos
 
 ```json
 {
@@ -58,7 +58,7 @@ $ cargo run --manifest-path backend/Cargo.toml -- render demos/gonet-code-stats.
 $ cargo run --manifest-path backend/Cargo.toml -- validate demos/gonet-code-stats.json
 ```
 
-- https://github.com/textchart/textchart.github.io/tree/main/backend
+- https://github.com/textchart/textchart/tree/main/backend
 
 ## The rules a backend keeps
 

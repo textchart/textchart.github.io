@@ -34,8 +34,8 @@
         "href": "/docs/"
       },
       {
-        "label": "Skillset",
-        "href": "/skillset/"
+        "label": "Skills",
+        "href": "/skills/"
       }
     ],
     "zh": [
@@ -48,8 +48,8 @@
         "href": "/zh/docs/"
       },
       {
-        "label": "技能集（英文）",
-        "href": "/skillset/"
+        "label": "Skills（英文）",
+        "href": "/skills/"
       }
     ]
   },
@@ -68,8 +68,8 @@
         "href": "https://github.com/textchart/textchart/tree/main/backend"
       },
       {
-        "label": "Skillset",
-        "href": "https://github.com/textchart/textchart/tree/main/.x-cmd/skillset"
+        "label": "Skills",
+        "href": "https://github.com/textchart/textchart/tree/main/skills"
       },
       {
         "label": "llms.txt",
@@ -90,8 +90,8 @@
         "href": "https://github.com/textchart/textchart/tree/main/backend"
       },
       {
-        "label": "技能集",
-        "href": "https://github.com/textchart/textchart/tree/main/.x-cmd/skillset"
+        "label": "技能",
+        "href": "https://github.com/textchart/textchart/tree/main/skills"
       },
       {
         "label": "llms.txt",

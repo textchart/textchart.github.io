@@ -154,8 +154,8 @@ Those three rows are the **character version** (aligned in a code block); the ta
 
 ## For agents: one place to read it all
 
-The rules on this site, packaged for agents to read offline — one skill and
-four sub-skills, mirrored from the repository: the [skillset](/skillset/).
+The rules on this site, packaged for agents to read offline — one skill, named
+after the project, mirrored from the repository: the [skill](/skills/textchart/).
 
 ## The one line to remember
 

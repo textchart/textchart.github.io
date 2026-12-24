@@ -107,7 +107,7 @@ desc: "An SVG chart needs a renderer and a network; CI output, commit messages a
 - **[Draw it so nobody reads it wrong](/docs/rules/)** — twelve traps that have bitten us, and the fix for each
 - **[release notes, issues, READMEs: where the chart goes](/docs/practice/)** — one dataset, four places
 - **[When characters are not enough](/docs/limits/)** — where it stops working, and what to use there instead
-- **[The skillset](/skillset/)** — the same rules packaged for agents: one skill and four sub-skills, mirrored from the repository
+- **[The skill](/skills/textchart/)** — the same rules packaged for agents: one skill, named after the project, mirrored from the repository
 
 ## Use it now
 

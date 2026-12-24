@@ -18,4 +18,4 @@ The site: https://textchart.github.io
 - https://textchart.github.io/docs/limits/ — where characters stop working, and what to use instead
 - Chinese: https://textchart.github.io/zh/ and https://textchart.github.io/zh/docs/
 
-<!-- skillset -->
+<!-- skills -->

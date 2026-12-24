@@ -32,6 +32,10 @@
       {
         "label": "Docs",
         "href": "/docs/"
+      },
+      {
+        "label": "Skillset",
+        "href": "/skillset/"
       }
     ],
     "zh": [
@@ -42,6 +46,10 @@
       {
         "label": "文档",
         "href": "/zh/docs/"
+      },
+      {
+        "label": "技能集（英文）",
+        "href": "/skillset/"
       }
     ]
   },
@@ -60,6 +68,10 @@
         "href": "https://github.com/textchart/textchart/tree/main/backend"
       },
       {
+        "label": "Skillset",
+        "href": "https://github.com/textchart/textchart/tree/main/.x-cmd/skillset"
+      },
+      {
         "label": "llms.txt",
         "href": "/llms.txt"
       }
@@ -76,6 +88,10 @@
       {
         "label": "后端",
         "href": "https://github.com/textchart/textchart/tree/main/backend"
+      },
+      {
+        "label": "技能集",
+        "href": "https://github.com/textchart/textchart/tree/main/.x-cmd/skillset"
       },
       {
         "label": "llms.txt",

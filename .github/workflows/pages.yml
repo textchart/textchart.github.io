@@ -50,6 +50,7 @@ jobs:
         env:
           TEXTCHART_OUT: out
           TEXTCHART_DEMOS: ${{ github.workspace }}/../textchart/demos
+          TEXTCHART_SKILLSET: ${{ github.workspace }}/../textchart/.x-cmd/skillset
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

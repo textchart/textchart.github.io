@@ -23,7 +23,7 @@ desc: "An SVG chart needs a renderer and a network; CI output, commit messages a
 
 <div class="hero-points">
   <div class="point"><span class="ic">▚</span>Terminals, logs, git diffs and plain-text mail — you can chart in them without installing anything.</div>
-  <div class="point"><span class="ic">▚</span>Twelve forms: rankings, compositions, trends, spreads, plans, targets — all characters.</div>
+  <div class="point"><span class="ic">▚</span>Fourteen forms: rankings, compositions, trends, spreads, plans, targets — all characters.</div>
   <div class="point"><span class="ic">▚</span>The numbers always travel next to the chart — characters are lossy, and a shape alone is useless.</div>
 </div>
 
@@ -107,6 +107,7 @@ desc: "An SVG chart needs a renderer and a network; CI output, commit messages a
 - **[Draw it so nobody reads it wrong](/docs/rules/)** — twelve traps that have bitten us, and the fix for each
 - **[release notes, issues, READMEs: where the chart goes](/docs/practice/)** — one dataset, four places
 - **[When characters are not enough](/docs/limits/)** — where it stops working, and what to use there instead
+- **[The skillset](/skillset/)** — the same rules packaged for agents: one skill and four sub-skills, mirrored from the repository
 
 ## Use it now
 

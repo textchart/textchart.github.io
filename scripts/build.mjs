@@ -95,6 +95,16 @@ const DEMOS = process.env.TEXTCHART_DEMOS
   ? resolve(process.env.TEXTCHART_DEMOS)
   : join(ROOT, 'demos');
 
+/**
+ * The skillset lives in the code repository (textchart/textchart) under
+ * .x-cmd/skillset/ — the rules for agents, in the project's own repo. The
+ * site serves it at /skillset/ and mirrors the files raw, so the directory
+ * on the site is the directory in the repository.
+ */
+const SKILLSET = process.env.TEXTCHART_SKILLSET
+  ? resolve(process.env.TEXTCHART_SKILLSET)
+  : join(ROOT, '..', 'textchart', '.x-cmd', 'skillset');
+
 function demoSpec(name) {
   const file = join(DEMOS, `${name}.json`);
   if (!existsSync(file)) return null;
@@ -289,6 +299,174 @@ const byStem = {
   zh: new Map(docs.zh.map((p) => [p.stem, p])),
 };
 
+// ---------------------------------------------------------------- skillset
+
+/**
+ * The skillset is one big skill with sub-skills, the way skill0 is. It is
+ * English only: it is written for agents, and one copy is better than two
+ * that drift.
+ */
+function loadSkillset() {
+  const rootFile = join(SKILLSET, 'SKILL.md');
+  if (!existsSync(rootFile)) return null;
+
+  const read = (file) => {
+    const { data, content } = matter(readFileSync(file, 'utf8'));
+    const html = md.render(content);
+    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+    return {
+      file,
+      title: (data.title || (h1 ? h1[1].replace(/<[^>]+>/g, '') : data.name) || '').trim(),
+      desc: (data.description || '').trim(),
+      html,
+      outline: outlineOf(html),
+      mtime: statSync(file).mtime,
+    };
+  };
+
+  const subs = readdirSync(SKILLSET, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .filter((slug) => existsSync(join(SKILLSET, slug, 'SKILL.md')))
+    .map((slug) => ({ slug, ...read(join(SKILLSET, slug, 'SKILL.md')) }))
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+
+  return { root: read(rootFile), subs };
+}
+
+const skillset = loadSkillset();
+const SKILLSET_OK = !!skillset;
+
+function skillsetUrl(slug) {
+  return slug ? `${SITE}/skillset/${slug}/` : `${SITE}/skillset/`;
+}
+
+/** The skillset is English only, so the language switch goes to the Chinese home. */
+function skillsetPageVars(slug) {
+  return {
+    canonical: skillsetUrl(slug),
+    altCanonical: `${SITE}/zh/`,
+    switchHref: `${SITE}/zh/`,
+    currentHref: '/skillset/',
+    currentPath: slug ? `/skillset/${slug}/` : '/skillset/',
+  };
+}
+
+function skillsetIndexPage() {
+  const title = 'Skillset';
+  const desc = 'The rules on this site, packaged for agents: one skill that routes to the sub-skills.';
+  const list = skillset.subs
+    .map(
+      (s) => `    <li>
+      <div class="post">
+        <h2><a href="/skillset/${s.slug}/">${esc(s.title)}</a></h2>
+        <p>${esc(s.desc)}</p>
+      </div>
+    </li>`,
+    )
+    .join('\n');
+
+  const body = `<article class="prose">
+  <p class="crumbs"><a href="/">textchart</a> › Skillset</p>
+  <h1>${esc(title)}</h1>
+  <p class="meta">${skillset.subs.length} sub-skills · one skill, named after the project</p>
+${skillset.root.html.replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/, '')}
+  <p class="groupname">Sub-skills</p>
+  <ul class="postlist">
+${list}
+  </ul>
+</article>`;
+
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ORG,
+      {
+        '@type': 'TechArticle',
+        '@id': `${skillsetUrl('')}#skillset`,
+        headline: title,
+        description: desc,
+        inLanguage: 'en',
+        url: skillsetUrl(''),
+        publisher: { '@id': `${SITE}/#app` },
+        isPartOf: { '@id': `${SITE}/#website` },
+      },
+    ],
+  };
+
+  return page({
+    lang: 'en',
+    stem: 'skillset',
+    title,
+    desc,
+    body,
+    jsonld: jsonLd(ld),
+    ogType: 'website',
+    sidebarOutline: skillset.root.outline,
+    ...skillsetPageVars(''),
+  });
+}
+
+function skillsetSubPage(s) {
+  const idx = skillset.subs.findIndex((x) => x.slug === s.slug);
+  const prev = idx > 0 ? skillset.subs[idx - 1] : null;
+  const next = idx >= 0 && idx < skillset.subs.length - 1 ? skillset.subs[idx + 1] : null;
+
+  const nav = [`  <a class="back" href="/skillset/">← Back to the skillset</a>`];
+  if (prev) nav.push(`  <a href="/skillset/${prev.slug}/"><span class="k">Previous</span>${esc(prev.title)}</a>`);
+  if (next) nav.push(`  <a href="/skillset/${next.slug}/"><span class="k">Next</span>${esc(next.title)}</a>`);
+
+  const body = `<article class="prose">
+  <p class="crumbs"><a href="/">textchart</a> › <a href="/skillset/">Skillset</a> › ${esc(s.title)}</p>
+${s.html}
+  <nav class="postnav" aria-label="Keep reading">
+${nav.join('\n')}
+  </nav>
+</article>`;
+
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ORG,
+      {
+        '@type': 'TechArticle',
+        '@id': `${skillsetUrl(s.slug)}#skill`,
+        headline: s.title,
+        description: s.desc,
+        inLanguage: 'en',
+        url: skillsetUrl(s.slug),
+        publisher: { '@id': `${SITE}/#app` },
+        isPartOf: { '@id': `${skillsetUrl('')}#skillset` },
+      },
+    ],
+  };
+
+  return page({
+    lang: 'en',
+    stem: `skillset-${s.slug}`,
+    title: s.title,
+    desc: s.desc,
+    body,
+    jsonld: jsonLd(ld),
+    ogType: 'article',
+    sidebarOutline: s.outline,
+    ...skillsetPageVars(s.slug),
+  });
+}
+
+/** The raw mirror: /skillset/ is the repository's directory, file for file. */
+function mirrorSkillset() {
+  const walk = (dir, rel) => {
+    for (const item of readdirSync(dir, { withFileTypes: true })) {
+      const src = join(dir, item.name);
+      const path = rel ? join(rel, item.name) : item.name;
+      if (item.isDirectory()) walk(src, path);
+      else if (/\.(md|tsv|txt)$/.test(item.name)) write(join('skillset', path), readFileSync(src, 'utf8'));
+    }
+  };
+  walk(SKILLSET, '');
+}
+
 // ---------------------------------------------------------------- chrome
 
 function esc(s) {
@@ -338,6 +516,14 @@ function sidebarHtml(lang, currentStem, currentPath) {
     }
   }
   n.push(`    <div class="sep"></div>`);
+  if (SKILLSET_OK) {
+    n.push(`    <button class="item group" data-group="skillset" aria-expanded="true">${CHEV}<span>${esc(lang === 'zh' ? 'Skillset（英文）' : 'Skillset')}</span></button>`);
+    for (const s of skillset.subs) {
+      const cur = currentPath === `/skillset/${s.slug}/`;
+      n.push(`    <a class="item lvl2${cur ? ' current' : ''}" href="/skillset/${s.slug}/">${esc(s.title)}</a>`);
+    }
+    n.push(`    <div class="sep"></div>`);
+  }
   n.push(`    <p class="grouplabel">${esc(lang === 'zh' ? '项目' : 'Project')}</p>`);
   for (const l of site.project[lang]) {
     n.push(`    <a class="item lvl1 ext" href="${l.href}">${esc(l.label)}</a>`);
@@ -356,6 +542,7 @@ function outlineHtml(outline) {
 
 function navHtml(lang, currentHref) {
   return site.nav[lang]
+    .filter((l) => SKILLSET_OK || !l.href.startsWith('/skillset/'))
     .map((l) => {
       const cur = l.href === currentHref ? ' aria-current="page"' : '';
       return `    <a href="${l.href}"${cur}>${esc(l.label)}</a>`;
@@ -367,7 +554,7 @@ function fill(tpl, vars) {
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in vars ? vars[k] : ''));
 }
 
-function page({ lang, stem, title, desc, body, jsonld, ogType, canonical, altCanonical, currentHref, currentPath, navw, sidebarOutline }) {
+function page({ lang, stem, title, desc, body, jsonld, ogType, canonical, altCanonical, switchHref, currentHref, currentPath, navw, sidebarOutline }) {
   const L = LANGS[lang];
   const altUrl = altCanonical || urlFor(L.alt, stem);
   const sw = site.switch[lang];
@@ -394,7 +581,7 @@ function page({ lang, stem, title, desc, body, jsonld, ogType, canonical, altCan
     homeHref: L.dir ? '/zh/' : '/',
     docsHref: L.dir ? '/zh/docs/' : '/docs/',
     docsLabel: lang === 'zh' ? '文档' : 'Docs',
-    switchHref: altUrl,
+    switchHref: switchHref || altUrl,
     switchLabel: sw.label,
     switchHreflang: sw.hreflang,
     switchAria: sw.aria,
@@ -640,6 +827,14 @@ for (const lang of ['en', 'zh']) {
   if (landing) write(`${L.dir}/index.html`, landing);
 }
 
+if (SKILLSET_OK) {
+  write('skillset/index.html', skillsetIndexPage());
+  for (const s of skillset.subs) {
+    write(`skillset/${s.slug}/index.html`, skillsetSubPage(s));
+  }
+  mirrorSkillset();
+}
+
 write('style.css', css);
 
 // ---------------------------------------------------------------- sitemap
@@ -686,6 +881,21 @@ for (const stem of new Set([...byStem.en.keys(), ...byStem.zh.keys()])) {
   }
 }
 
+if (SKILLSET_OK) {
+  const alts = [
+    { hreflang: 'en', href: skillsetUrl('') },
+    { hreflang: 'x-default', href: skillsetUrl('') },
+  ];
+  entry(skillsetUrl(''), skillset.root.mtime.toISOString().slice(0, 10), alts);
+  for (const s of skillset.subs) {
+    const subAlts = [
+      { hreflang: 'en', href: skillsetUrl(s.slug) },
+      { hreflang: 'x-default', href: skillsetUrl(s.slug) },
+    ];
+    entry(skillsetUrl(s.slug), s.mtime.toISOString().slice(0, 10), subAlts);
+  }
+}
+
 write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -715,8 +925,32 @@ Sitemap: ${SITE}/sitemap.xml
 `,
 );
 
+/**
+ * llms.txt is an introduction to the site, and it points at the skillset. The
+ * skillset section is written here, not in the source file, because the site
+ * paths only exist when the skillset was built.
+ */
 if (existsSync(join(ROOT, 'src/llms.txt'))) {
-  copyFileSync(join(ROOT, 'src/llms.txt'), join(OUT, 'llms.txt'));
+  let llms = readFileSync(join(ROOT, 'src/llms.txt'), 'utf8');
+  const marker = '<!-- skillset -->';
+  if (llms.includes(marker)) {
+    const section = SKILLSET_OK
+      ? `## The skillset
+
+The rules above, packaged for agents: one skill that routes to four
+sub-skills — the forms, the spec, the structure diagrams, and the practice of
+placing a chart. It is English only.
+
+- On the site: ${skillsetUrl('')}
+- Raw files, mirrored one for one: ${skillsetUrl('')}SKILL.md
+- In the repository: https://github.com/textchart/textchart/tree/main/.x-cmd/skillset`
+      : `## The skillset
+
+The rules for agents live in the repository:
+https://github.com/textchart/textchart/tree/main/.x-cmd/skillset`;
+    llms = llms.replace(marker, section);
+  }
+  write('llms.txt', llms);
 }
 
 // drop pages whose source is gone
@@ -733,4 +967,21 @@ for (const lang of ['en', 'zh']) {
   }
 }
 
-console.log(`built ${docs.en.length} en + ${docs.zh.length} zh docs -> ${OUT}`);
+// the skillset is mirrored: drop the sub-skills that are gone
+const skillsetDir = join(OUT, 'skillset');
+if (existsSync(skillsetDir)) {
+  const known = new Set((skillset?.subs || []).map((s) => s.slug));
+  for (const item of readdirSync(skillsetDir, { withFileTypes: true })) {
+    if (!item.isDirectory()) continue;
+    if (!known.has(item.name)) {
+      rmSync(join(skillsetDir, item.name), { recursive: true, force: true });
+      console.log(`removed stale skillset/${item.name}`);
+    }
+  }
+}
+
+console.log(
+  `built ${docs.en.length} en + ${docs.zh.length} zh docs` +
+    (SKILLSET_OK ? ` + ${skillset.subs.length} sub-skills` : ' (no skillset)') +
+    ` -> ${OUT}`,
+);

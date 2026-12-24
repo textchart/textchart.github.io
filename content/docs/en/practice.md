@@ -152,6 +152,11 @@ Those three rows are the **character version** (aligned in a code block); the ta
 | an issue | SVG + tables | **emoji in a table**, details folded | readers came for the conclusion |
 | a README | SVG + tables | **table + character bar** | long-lived; no external images; characters never break |
 
+## For agents: one place to read it all
+
+The rules on this site, packaged for agents to read offline — one skill and
+four sub-skills, mirrored from the repository: the [skillset](/skillset/).
+
 ## The one line to remember
 
 **All four read the same data document**, so the numbers never disagree. What goes in each depends on what that place can render: where SVG renders, use a table or SVG; where it cannot, use characters. And never draw the same fact twice.

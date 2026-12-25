@@ -324,7 +324,9 @@ function readSkill(file) {
     name,
     title,
     short,
-    desc: (data.description || '').trim(),
+    // the description is written for an agent to match on; its "Load when"
+    // sentence is not for a reader of the page
+    desc: (data.description || '').split('Load when')[0].trim(),
     html,
     outline: outlineOf(html),
     mtime: statSync(file).mtime,

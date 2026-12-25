@@ -22,10 +22,14 @@ desc: "An SVG chart needs a renderer and a network; CI output, commit messages a
 </section>
 
 <div class="hero-points">
-  <div class="point"><span class="ic">▚</span>Terminals, logs, git diffs and plain-text mail — you can chart in them without installing anything.</div>
-  <div class="point"><span class="ic">▚</span>Fourteen forms: rankings, compositions, trends, spreads, plans, targets — all characters.</div>
-  <div class="point"><span class="ic">▚</span>The numbers always travel next to the chart — characters are lossy, and a shape alone is useless.</div>
+  <div class="point"><span class="ic">▚</span>Fourteen forms — rankings, compositions, trends, spreads, plans, targets — every one of them characters.</div>
+  <div class="point"><span class="ic">▚</span>The numbers travel with the shape: a bar has no scale, so the exact value gets its own column.</div>
+  <div class="point"><span class="ic">▚</span>No renderer, no network, no image — the output is text, so it diffs, it greps, and it goes straight into a commit message.</div>
 </div>
+
+textchart draws data as characters, in the medium that CI output, commit messages and plain-text mail actually have. It is written for engineers who want a chart where no renderer can run — a release note, a CI log, a diff — and for agents that have to draw one offline.
+
+The CLI is optional. Most of the time an agent that reads the [skill](/skills/textchart/) has the rules and the output is text, so it can draw these itself; the binary exists for the cases where a model is not in the loop.
 
 ## All of these are characters
 
@@ -90,40 +94,39 @@ desc: "An SVG chart needs a renderer and a network; CI output, commit messages a
   </a>
 </div>
 
-<p class="fig-note">Each of the fourteen has its own temper and its own taboos: <strong>what your numbers can look like</strong> · {{datalink:gonet-code-stats}}</p>
+<p class="fig-note">Each of the fourteen has its own shape and its own taboos: <strong>what your numbers can look like</strong> · {{datalink:gonet-code-stats}}</p>
 
 ## One real chart
 
-<p class="fig-note">Real statistics from one Go release. The number on the right is not decoration — it is the only exact information in the chart.</p>
+<p class="fig-note">Real statistics from one Go release — development, test and build lines. The bar carries no scale, so the exact value and its share on the right are the only exact information in it.</p>
 
 {{fig:gonet-code-stats}}
 
 ## Read on
 
-- **[Everything textchart can do](/docs/capabilities/)** — fourteen forms, seven flags, the output conventions, what it refuses: on one page
+- **[Everything textchart can do](/docs/capabilities/)** — fourteen forms, nine flags, the output conventions, what it refuses: on one page
 - **[What your numbers can look like in characters](/docs/textchart/)** — first: fourteen forms, picked by the shape of your data
-- **[The same forms, drawn with emoji](/docs/emojichart/)** — second: every form in emoji, and what emoji costs
+- **[The same forms, drawn with emoji](/docs/emojichart/)** — second: thirteen of the fourteen in emoji, and what emoji costs
 - **[Drawing structure in ASCII](/docs/ascii-diagram/)** — third: architecture diagrams, trees and matrices in box-drawing characters
-- **[Draw it so nobody reads it wrong](/docs/rules/)** — twelve traps that have bitten us, and the fix for each
+- **[Draw it so nobody reads it wrong](/docs/rules/)** — twelve traps that have bitten this project, and the fix for each
 - **[release notes, issues, READMEs: where the chart goes](/docs/practice/)** — one dataset, four places
 - **[When characters are not enough](/docs/limits/)** — where it stops working, and what to use there instead
 - **[The skill](/skills/textchart/)** — the same rules packaged for agents: one skill, named after the project, mirrored from the repository
 
 ## Use it now
 
-```bash
-cargo install textchart
-textchart apply demos/gonet-code-stats.json
+```console
+$ cargo install textchart
+$ textchart bar --item dev=10192 --item test=12841 --item build=697
+dev   ███████████████████░░░░░     10,192   42.9%
+test  ████████████████████████     12,841   54.1%
+build █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%
 ```
 
-```text
-开发 ███████████████████░░░░░     10,192   42.9%
-测试 ████████████████████████     12,841   54.1%
-构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%
-```
+The other path takes a document: `textchart apply demos/gonet-code-stats.json` draws the shape the document asks for, `--type bar` forces another one, and `-` reads standard input. `textchart kinds` lists the fourteen forms; `textchart validate <file>` checks a document without drawing it.
 
-> On crates.io (`crates.io/crates/textchart`): one binary, no runtime dependencies.
+> One binary, no runtime dependencies. The current release is v0.5.0, on [crates.io](https://crates.io/crates/textchart), as a NuGet tool package and as GitHub release tarballs.
 
-And you do not have to install anything: an agent that reads the [skill](/skills/textchart/) can draw these itself. The CLI is for the other half of the job — the same chart every time, and numbers that come from a pipeline.
+And you do not have to install anything: an agent that reads the [skill](/skills/textchart/) can draw these itself, because the output is text. The CLI earns its place in the three cases the skill cannot cover — the same chart every time, numbers that arrive from a pipeline (CI, a release script, a cron job), and one document that several backends read.
 
 ## The docs

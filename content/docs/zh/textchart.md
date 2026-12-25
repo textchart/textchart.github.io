@@ -1,6 +1,6 @@
 ---
 title: "手里有一堆数，字符能画成哪几种样子"
-desc: "第一篇：用字符画图。十四种形式，按你手里的数据是什么来挑——排行、构成、趋势、分布、计划、目标，每种给最小例子、规矩和什么时候别用。"
+desc: "用字符画图。十四种形式——排行、构成、趋势、关系、分布、排期、目标——每种给出最小例子、后端遵守的规矩，以及什么时候别用它。"
 group: how
 order: 1
 ---
@@ -18,7 +18,7 @@ order: 1
 
 手里有一组数，先别急着找图形库——**先问自己：这组数是什么**。是几个量比大小？一个整体由几块组成？随时间变化的一串数？
 
-十四种形式，按数据的样子分好了。每一段都是字符后端自己的输出，不是手摆的样例——站点构建时重新跑一遍后端，页面上的图就是它今天画出来的东西。
+十四种形式，按数据的样子分好了。每一段都是字符后端自己的输出，不是手摆的样例——站点构建时重新跑一遍后端并比对快照，页面上的图就是它今天画出来的东西。
 
 > 同样的形式，**用 emoji 画**在第二篇：[emojichart](/zh/docs/emojichart/)。ASCII 结构图另有一篇：[ascii-diagram](/zh/docs/ascii-diagram/)。**能做什么的完整清单**在[这一页](/zh/docs/capabilities/)。
 
@@ -82,38 +82,66 @@ order: 1
 </div>
 ## 十四种形式，一条命令一种
 
-**文档说画什么数据，命令说怎么把它交进来。**
+**文档说画什么数据，命令说怎么把它交进来。** CLI 有两条路，背后是同一个渲染器：`textchart apply <file>` 走文档，文档里的 `"type"` 决定画哪种形状；`textchart <form> --item/--row/--series/--point/--task …` 走参数，数据直接写在命令行上。
 
 ```console
-$ textchart apply demos/gonet-code-stats.json      # 横条
-$ textchart apply demos/tun-latency.json          # 折线
-$ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
+$ textchart apply demos/gonet-code-stats.json                 # 文档的 "type" 决定形状
+$ textchart apply - < chart.json                              # "-" 读标准输入
+$ textchart apply demos/gonet-code-stats.json --type stacked  # 同一份数据换一种形状
+$ textchart bar --item 开发=10192 --item 测试=12841           # 数据直接写在命令行上
 ```
 
-文档是干活的单位；参数是脚本抄的近路。
+形式子命令不接文件，喂给它文件会报错，并指向 `apply`：
 
-| subcmd | 形式 | 文档要什么 |
-|---|---|---|
-| `bar` | 横条 | `data` |
-| `stacked` | 堆叠条 | `data` |
-| `sparkline` | 迷你趋势 | `series` |
-| `line` | 折线 | `series` |
-| `dot` | 点图 | `points` |
-| `heatmap` | 热力网格 | `rows` |
-| `pictogram` | 象形图 | `rows` |
-| `matrix` | 状态矩阵 | `rows` + `cols` + `cells` |
-| `gantt` | 文本甘特 | `tasks` + `scale` |
-| `bullet` | 子弹图 | `rows` |
-| `diverging` | 发散条 | `data` |
-| `funnel` | 漏斗 | `data` |
-| `boxplot` | 箱线图 | `rows` |
-| `quadrant` | 四象限 | `items` |
+```console
+$ textchart bar demos/gonet-code-stats.json
+```
 
-公共选项：`--mode block\|emoji`、`--width N`、`--height N`（折线）、`--cell`（只出条形）、`--mini`（只出形状）、`--with-source`（连数据原文一起输出）、`--no-legend`。
+每种形式有自己的数据参数，因为每种形式的形状不同：
 
+| 形式 | 数据是什么 | 参数 | 文档字段 |
+|---|---|---|---|
+| `bar` | 几个量比大小 | `--item LABEL=VALUE` | `data` |
+| `stacked` | 一个整体由几块组成 | `--item LABEL=VALUE` | `data` |
+| `sparkline` | 一串随时间变化的数 | `--series NAME=V1,V2,…` | `series` |
+| `line` | 一串随时间变化的数，画全 | `--series NAME=V1,V2,…` `--label NAME` | `series` |
+| `dot` | 两个量的关系 | `--point X,Y` | `points` |
+| `heatmap` | 二维的分布 | `--row LABEL=V1,V2,…` `--levels N` | `rows` |
+| `pictogram` | 一堆数量 | `--item LABEL=VALUE` `--unit N` | `rows` |
+| `matrix` | 谁支持谁 | `--col NAME` `--row LABEL=STATE,STATE,…` | `rows` + `cols` + `cells` |
+| `gantt` | 一个计划 | `--task LABEL=START,LEN` `--scale NAME` | `tasks` + `scale` |
+| `bullet` | 一个值对着一个目标 | `--item LABEL=VALUE,TARGET` | `rows` |
+| `diverging` | 有正负的变化 | `--item LABEL=VALUE` | `data` |
+| `funnel` | 一串阶段 | `--item LABEL=VALUE` | `data` |
+| `boxplot` | 一个量的分布 | `--row LABEL=MIN,Q1,MED,Q3,MAX` | `rows` |
+| `quadrant` | 两个维度一个位置 | `--item NAME=X,Y,VALUE` `--group NAME` | `items` |
 
+参数值按**第一个 `=`** 切开，剩下按逗号切——所以标签里可以有逗号。
 
-> 完整的字段定义在 [`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md)，可运行的例子在 [`demos/`](https://github.com/textchart/textchart/tree/main/demos)。
+九个公共选项，每种形式都收：
+
+| 选项 | 作用 |
+|---|---|
+| `--mode block\|emoji` | 块字符（代码块里安全）或 emoji（表格单元格里用） |
+| `--width N` | 画出来的区域有多宽，单位是格（默认 24） |
+| `--height N` | 折线图占几行 |
+| `--title TEXT` | 标题 |
+| `--max N` | 值轴的上界 |
+| `--cell` | 只出条形字符，给表格里的一格用（宽 16 格） |
+| `--mini` | 只出形状：不要数值列，也不要图例 |
+| `--with-source` | 把数据原文一并输出，数字不会丢 |
+| `--no-legend` | 不出图例 |
+
+`apply` 也收这九个，另外多一个 `--type`（形式子命令没有）。`--max` 两条路都收，文档里写 `"max"` 也一样。旁边还有两个命令：`textchart validate <file>` 只校验文档不画图，`textchart kinds` 打印十四个形式的名字。
+
+```console
+$ textchart validate demos/gonet-code-stats.json
+ok: demos/gonet-code-stats.json is a valid textchart/v1 (bar)
+```
+
+CLI 不是必须的。读完规则集的 agent 自己就能画大部分形式，输出本来就是文本。CLI 的价值在别处：同一份数据每次都出同一张图，数字直接来自流水线（CI、发布脚本、定时任务）而不是重敲进提示词；一份文档多个后端都能读——这里是字符，另一头是 draw 的 SVG。
+
+> 完整的字段定义在 [`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md)，可运行的例子在 [`demos/`](https://github.com/textchart/textchart/tree/main/demos)；十二条真咬过人的坑在[规则页](/zh/docs/rules/)。
 
 ---
 
@@ -123,11 +151,17 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:gonet-code-stats}}
 
+```console
+$ textchart bar --item 开发=10192 --item 测试=12841
+开发 ███████████████████░░░░░     10,192   44.2%
+测试 ████████████████████████     12,841   55.8%
+```
+
 **用**：排行、占比、谁大谁小。
 
-**规矩**：条形给不了刻度，**值必须跟在后面**；占比再小也留一格（不然读者以为那是 0）；百分比只在多行时才有意义。
+**规矩**：条形给不了刻度，**值必须跟在后面**——输出打印精确值，还打印它占总数的比例（只有一行时那比例就是 100%）。非零的值至少占一格，占比再小也不是零。文档里写 `"basis": "total"`，条形就按总和而不是按最大值来画，于是每一根条形是它在整体里的份额。
 
-**别用**：要精确刻度、要交互、或者超过十几行。
+**别用**：读者要刻度、要交互，或者超过十几行。
 
 **真实场景**：README 顶上放一张「这个仓是什么语言写的」，比写「本项目使用 Go 编写」有信息量。
 
@@ -143,9 +177,15 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:gonet-share}}
 
+```console
+$ textchart stacked --item 开发=10192 --item 测试=12841 --item 构建=697
+██████████▓▓▓▓▓▓▓▓▓▓▓▓▓▒
+legend: █ 开发 42.9% 10,192 · ▓ 测试 54.1% 12,841 · ▒ 构建 2.9% 697
+```
+
 **用**：构成——「这堆东西一共是什么比例」。
 
-**规矩**：每段一个字符，**图例必须写清楚每段是谁**——堆叠条的段是按顺序排的，不看图例没人知道哪段是哪类。图例里同时给出百分比和绝对值。
+**规矩**：每段一个字符，**图例必须点名每一段**——段与段之间没有别的标记，不给图例没人知道哪段是哪类。图例里同时给出百分比和绝对值。
 
 **别用**：类别超过五六个（图例比图还长），或者读者要比较的是其中两段（堆叠条不适合比中间段）。
 
@@ -163,11 +203,16 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:build-times}}
 
+```console
+$ textchart sparkline --series "join=4.1,4.6,5.2,4.7,5.9,5.1,6.4,5.8"
+join ▁▃▄▃▆▄█▆        5.8  [4.1 – 6.4]
+```
+
 **用**：趋势。`▁▂▃▄▅▆▇█` 八级高度，一格一个点。
 
 **为什么值得单列**：趋势本来要占一整张图，sparkline 把它变成**表格的一列**——一行一个对象，一列一条趋势，读者能横向比较八条线，不必来回对照八张图。
 
-**规矩**：方块字符是等宽的，代码块里安全；只表达形状，**数值另有一列**（输出里给的是末值与区间，中间各点的值在数据原文里）；一格最多 8–16 个点。
+**规矩**：方块字符是等宽的，代码块里安全；只表达形状，**数值另有一列**（输出里给的是末值与区间 `[min – max]`，中间各点的值在数据原文里）。八到十六个点是阅读经验，不是后端的限制：给多少点就画多少点，一个点一个字形。
 
 **别用**：点少于四个（形状是噪声），或者点之间不是连续过程（离散数据别连线）。
 
@@ -185,7 +230,21 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:scatter}}
 
-**用**：散点——两个量之间有没有关系。
+```console
+$ textchart dot --point 1,12 --point 4,55 --point 6,78
+      78│                       ●
+        │
+        │              ●
+        │
+        │
+        │
+        │
+      12│●
+        └────────────────────────
+         1           6
+```
+
+**用**：散点——两个量之间有没有关系。点是 `●`，点与点之间什么都不画。
 
 **规矩**：**离散数据不连线**。点与点之间画线，是在替数据说一句它没说的话（斜率是信息）。去掉连线之后，那几根竖线看着像数据——所以连轴线也不要画粗。
 
@@ -205,15 +264,37 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:commit-hours}}
 
+```console
+$ textchart heatmap --row "12-17=0,0,1,2" --levels 4
+12-17 ··░▒
+legend: · 0 · ░ 1 · ▒ 2 · ▓ 3 · █ 4
+```
+
 **用**：一行时间 × 一列时间，或者一行对象 × 一列维度。格子里的值是**级**（0 到 `levels`），不是原始计数。
 
 **规矩**：
 
-- **不要给每格一列。** emoji 方块自己就是格子的边界，表格的边线只会把热力图切碎。一整行放进**一个单元格**。
-- 色阶要单调（浅→深），别用彩虹色阶。所以热力图**永远用方块字符**（`░▒▓█`），emoji 那套是彩虹，热力图不用它。
-- `levels` 最多 4 —— 四个字形，级多了两个级会共用一个字形，图例就骗人了。后端会直接拒绝。
+- **不要给每格一列。** 字符自己就是格子的边界，表格的边线只会把热力图切碎。一整行放进**一个单元格**。
+- 色阶要单调。字符版的 `·░▒▓█` 是同一个色相，由浅到深；emoji 版能拿到的 `⬜🟦🟩🟨🟧` 是彩虹，只能靠色相排序，排不出明暗。级的顺序本身携带信息时，就用字符版：
+
+  ```console
+  $ textchart heatmap --row "12-17=0,0,1,2" --levels 4 --mode emoji
+  12-17 ⬜⬜🟦🟩
+  legend: ⬜ 0 · 🟦 1 · 🟩 2 · 🟨 3 · 🟧 4
+  
+```
+
+- `levels` 最多 4 —— 四个字形，级多了两个级会共用一个字形，图例就骗人了。后端会直接拒绝：
+
+  ```console
+  $ textchart heatmap --row "12-17=0,1" --levels 5
+  heatmap levels must be 1..=4 — the glyph set has four shades, and two levels sharing a glyph is a lie
+  
+```
+
+- **图例要给出出现的每一个字形**：只要有一格落在 0 级，图例里就有 `· 0`，接着是 1 到 `levels`。没有名字的字形，谁也读不懂。
 - 格子里不要再塞数字——要数字就另开一张表（数据原文里有）。
-- 一行超过 12–16 格会在窄屏折行。
+- 一行画成一串字形，后端既不换行也不截断。一行十二到十六列是窄屏上的阅读经验，不是后端的限制。
 
 **别用**：真的要 24 格以上（换 SVG），或者读者要的是精确值（热力图给不了）。
 
@@ -230,10 +311,17 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 {{fig:release-cadence}}
 
 数据：{{datalink:release-cadence}}
+```console
+$ textchart pictogram --item 周一=34 --item 周二=41 --unit 10
+周一 ███         34
+周二 ████         41
+legend: 1 █ = 10
+
+```
 
 **用**：数量。每个字符代表固定的数量。
 
-**规矩**：**图例必须有**，否则读者不知道一格是多少；一格的量要选得让最长的一行不超过 10–12 格。
+**规矩**：**图例必须有**，写明一个字形值多少。单位默认取接近 max/8 的整数（1、2、5 或 10 乘十的幂），最长的一行落在八个字形上下，`--unit` 可以改；一行最多 24 个字形。字形数是值除以单位四舍五入，不足半个单位就一个也没有——精确计数因此留在行尾。
 
 **别用**：数值差距很大（少数几个值会把格子撑爆），或者读者要的是比例而不是个数。
 
@@ -251,9 +339,16 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:platform-matrix}}
 
+```console
+$ textchart matrix --col linux --col darwin --row "统计=ok,warn"
+      linux darwin
+统计      ✓      ▲
+legend: ✓ ok · ▲ warn · ✗ no
+```
+
 **用**：支持矩阵、兼容性表这类本来就该是表格的东西。
 
-**规矩**：符号要配图例，**颜色不能是唯一的编码**——色弱读者看不出 🟩 和 🟥 的区别。
+**规矩**：三种状态是 `✓ ok · ▲ warn · ✗ no`，图例三个都写出来——**颜色不能是唯一的编码**，符号承载状态，颜色只是重复它。一行的状态数必须与列数相同，不同就由后端直接报错，不会替它补齐。
 
 **别用**：几乎没有——但要提醒自己：**这本来就该是表格，别用图**。
 
@@ -271,9 +366,25 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:roadmap}}
 
+```console
+$ textchart gantt --task "设计=0,1" --task "开发=1,2" --scale W1 --scale W2 --scale W3
+     W1  W2  W3
+设计 ███
+开发     ███ ███
+```
+
 **用**：任务在时间上的位置。
 
-**规矩**：刻度表头与条形共用同一个格宽，否则刻度会飘；**没有确定日期的条目不画**——把未定日期画成确定日期是造假，所以 spec 里给这样的条目打 `"tentative": true`，后端会跳过它并在图下说明跳过了几条。
+**规矩**：刻度表头与条形共用同一个格宽（一个刻度三格，后面跟一格空格），否则刻度会飘；**没有确定日期的条目不画**——把未定日期画成确定日期是造假，所以 spec 里给这样的条目打 `"tentative": true`，后端会跳过它并在图下说明跳过了几条：
+
+```console
+$ textchart apply demos/roadmap.json
+       W1  W2  W3  W4
+设计   ███
+开发       ███ ███
+回归               ███
+skipped 1 entry without a fixed date
+```
 
 **别用**：条目超过十条，或者刻度比条目还难读。
 
@@ -291,9 +402,14 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:gonet-ratio}}
 
+```console
+$ textchart bullet --item "测试=12841,10192"
+测试 ██████████████████▏█████   12,841  target 10,192  max 12,841
+```
+
 **用**：一个值和一个目标的关系。比「进度条 + 目标线」少一层噪声。
 
-**规矩**：目标是一个**标记**（`▏`），不是另一根条；目标、值、上限三个数字都要给。
+**规矩**：目标是一个**标记**（`▏`），不是另一根条；目标、值、上限三个数字都要给。上限默认由值和目标中较大的那个决定，文档里写了 `max` 就按文档来。
 
 **别用**：没有目标值的时候（那就用横条）。
 
@@ -311,9 +427,15 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:latency-sla}}
 
+```console
+$ textchart diverging --item tls=-84 --item tcp=23
+tls ◀███████████│                  -84
+tcp             │███░░░░░░░░░       23
+```
+
 **用**：相对基线的增减。
 
-**规矩**：零线在中间，**正负的条都从零线往外长**——负值的条要贴着零线收尾，缩在左边缘会让人以为负得少；正负用不同方向表示，别只靠颜色。
+**规矩**：零线在中间，**正负的条都从零线往外长**——负值的条要贴着零线收尾，并带一个 `◀`；缩在左边缘会让人以为负得少。两个方向画法不同，不只是颜色不同。
 
 **别用**：全是同号的时候（发散条的优势就没了，用横条）。
 
@@ -330,6 +452,12 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 {{fig:funnel}}
 
 数据：{{datalink:funnel}}
+
+```console
+$ textchart funnel --item 访问=10000 --item 下载=3200
+访问 ████████████████████████    100%
+下载 ████████     32%
+```
 
 **用**：每一步剩下多少。
 
@@ -351,9 +479,14 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:response-times}}
 
+```console
+$ textchart boxplot --row "/api=12,34,58,91,210"
+/api ├──██▮████─────────────┤  min 12  q1 34  med 58  q3 91  max 210
+```
+
 **用**：中位数、四分位、极值。
 
-**规矩**：min / q1 / med / q3 / max 五个数都要给——箱线图本身只给形状。
+**规矩**：min / q1 / med / q3 / max 五个数都要给——箱体本身只给形状。
 
 **别用**：样本太小（几个点算不出分位数）。
 
@@ -371,9 +504,25 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 
 数据：{{datalink:quadrant}}
 
-**用**：两个维度定一个位置——价值 × 成本、影响 × 难度、频率 × 代价。
+```console
+$ textchart quadrant --item "热力网格=0.18,0.82,90"
+  热力网格
+┌──────────────────────────────┐
+│              │               │
+│      ▓●      │               │
+│              │               │
+│              │               │
+│──────────────┼ ──────────────│
+│              │               │
+│              │               │
+│              │               │
+│              │               │
+└──────────────────────────────┘
+```
 
-**符号和色块各说一件事**：符号标出「这里有个东西」，色块说它有多大（值越大，颜色越重）。
+**用**：两个维度定一个位置——价值 × 成本、影响 × 难度、频率 × 代价。`x` 从左边的 0 到右边的 1，`y` 从底下的 0 到顶上的 1，网格默认 15 列 9 行，文档里的 `width` / `height` 能改。
+
+**符号和色块各说一件事**：符号标出「这里有个东西」，色块说它有多大（值越大，色块越重）。
 
 **标签分上下两层**：上半部分的标签在图的**上方**，下半部分的在图的**下方**。
 
@@ -395,20 +544,25 @@ $ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 | TypeScript | 9,310 | 28.2% | {{cell:repo-langs::1}} |
 | Shell | 2,740 | 8.3% | {{cell:repo-langs::2}} |
 | Python | 1,610 | 4.9% | {{cell:repo-langs::3}} |
-| 文档 | 980 | 3.0% | {{cell:repo-langs::4}} |
+| 文档 | 980 | 3% | {{cell:repo-langs::4}} |
 
 数据：{{datalink:repo-langs}}
 
-**为什么这样最省事**：表格本来就要给精确值，顺手加一格比例感，读者不用在两个地方之间来回对照。**格子里只放图形，数字在自己的列里**——emoji 一个两格宽，所以格子的宽度就是图形本身的宽度。
+**为什么这样最省事**：表格本来就要给精确值，顺手加一格比例感，读者不用在两个地方之间来回对照。**格子里只放图形，数字在自己的列里**——emoji 一个两格宽，所以格子的宽度就是图形本身的宽度。`--cell` 只打印条形字符，区域宽 16 格，正好是八个 emoji。
 
 ## 折线：textchart 自己画
 
-折线是最容易画砸的一种——它要带**斜率**，而斜率是信息。我们手搓过一次：比库难看，量出来还不准。
+折线是最容易画砸的一种——它要带**斜率**，而斜率是信息。这个项目里手搓过一次：比库难看，量出来还不准。
 
-所以我们**把 asciigraph 的算法移植进了这个 CLI**（MIT；原版是 JS 的 asciichart）——插值、网格、框线字符的转折，一行不差。移植后与原版逐字相同（有测试盯着）。
+所以这个 CLI 移植了 asciigraph 的算法（MIT；asciigraph 本身又是 JS 的 asciichart 移植而来）——插值、网格、框线字符的转折，一行不差。移植后与原版逐字相同（有测试盯着）。
 
 ```console
 $ textchart apply demos/tun-latency.json
+ 8.34 ┤                  ╭─────────╮
+ 7.16 ┤             ╭────╯         ╰──────────
+ 5.98 ┤     ╭───────╯
+ 4.80 ┼─────╯
+              tun 套件的测试耗时（分钟）
 ```
 
 {{fig:line:tun-latency}}
@@ -417,7 +571,7 @@ $ textchart apply demos/tun-latency.json
 
 {{fig:line:test-duration}}
 
-**这就是用 Rust 写这个 CLI 的理由**：所有形式都由它自己画——不用装 Go，不用装 npm，不起进程，一份数据一个二进制。
+**这就是用 Rust 写这个 CLI 的理由**：十四种形式都由同一个二进制画出来——一份文档进去，字符出来，路上不起第二个进程，也不牵进包管理器。
 
 **规矩**：
 
@@ -434,9 +588,10 @@ $ textchart apply demos/tun-latency.json
    $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
    🟦🟦🟦🟦🟦🟦⬜⬜
    🟦🟦🟦🟦🟦🟦🟦🟦
-   🟦⬜⬜⬜⬜⬜⬜⬜⬜
-   ```
+   🟦⬜⬜⬜⬜⬜⬜⬜
+   
+```
 
-2. **要交互或要刻度，用 SVG。**
+2. **要交互或要刻度，用 SVG。** draw 读同一份文档，两条路不是二选一——一份数据两个出口，边界写在[边界页](/zh/docs/limits/)。
 
 同一个事实只画一次——表格嵌条和 SVG 图讲同一件事，读者会以为是两个事实。

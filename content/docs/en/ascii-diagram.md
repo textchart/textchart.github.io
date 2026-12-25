@@ -1,6 +1,6 @@
 ---
-title: "Drawing structure in ASCII: architecture on GitHub, with no renderer"
-desc: "Third: architecture diagrams, trees and matrices in box-drawing characters — a character reference, how to draw each kind of structure, how to put it on GitHub, and how it splits work with mermaid."
+title: "Structure in characters: trees, matrices and boxes"
+desc: "Third: ASCII structure diagrams for GitHub — a character reference, a directory tree, a verb × module reachability matrix and a dependency box diagram, with the width rules and the split with mermaid."
 group: how
 order: 3
 ---
@@ -10,11 +10,9 @@ Third article: ASCII structure diagrams (architecture / trees / matrices).
 First is characters for data (textchart), second is emoji (emojichart).
 -->
 
-A data chart answers "how much". A structure chart answers "**who connects to whom**". The two should not share a character set.
+A data chart answers "how much": it is a shape plus the numbers behind it, and every value has to travel with the shape. A structure chart answers "**who connects to whom**": it needs only shape and hierarchy. The two do not share a character set.
 
-A data chart needs a scale and exact values, which is why it cannot live in a code block. A structure chart needs no scale — only **shape and hierarchy** — so it can sit straight in a GitHub markdown file, with no renderer at all.
-
-Our own READMEs, issue bodies and release notes are full of them.
+A data chart has to be drawn from its numbers — the backend renders it, the site build re-runs the backend, and CI compares the snapshot. A structure diagram is text: hand-written, pasted into a README, an issue, a release note or a commit message, and it renders wherever a monospace font does.
 
 ## A character reference
 
@@ -25,9 +23,10 @@ Our own READMEs, issue bodies and release notes are full of them.
 | trees | `├─ └─ │` | directory trees, call chains |
 | arrows | `→ ← ↔ ─▶ ▸ ▶` | dependency direction; `⇢` for a dashed one |
 | blocks | `█ ▓ ▒ ░ ▌ ▐` | area — that is a data chart's business |
-| states | `✓ ✗ ▲ ● ○ ·` | the usual set inside matrix cells |
+| states | `✓ ▲ ✗` | the ok / warn / no set: `✓ ok · ▲ warn · ✗ no` |
+| levels | `● ○ ·` | main / key / shared in a reachability matrix |
 
-**Width**: every box-drawing character is **one cell wide** (like a Latin letter), so it lines up. Chinese characters are **two cells wide** — a box holding Chinese needs its width counted.
+**Width**: every box-drawing character is **one cell wide** (like a Latin letter), so it lines up. Chinese characters are **two cells wide** — a box holding Chinese needs its width counted. The backend measures display width rather than character count, for the charts it draws ([rules](/docs/rules/)).
 
 ## Three kinds of structure, three ways to draw them
 
@@ -37,15 +36,15 @@ Directory trees, call chains, "who contains whom". The easiest to get right, bec
 
 ```text
 ai/
-├── AGENTS.md            # AI 协作纲领
-├── README.md            # 人类视角的架构说明
-├── story/               # 事件与工作事实
+├── AGENTS.md            # the collaboration charter
+├── README.md            # the architecture, for humans
+├── story/               # events and working facts
 │   ├── INDEX.md
-│   └── 2026/ 12/ 22/    # 年 / 月 / 日 / HH-MM-SS-slug
-├── wiki/                # 抽象出的知识
-└── skills/              # 技能库
-    ├── index.tsv        # 技能登记表
-    └── textchart/       # 文本里的可视化
+│   └── 2026/ 12/ 25/    # year / month / day / HH-MM-SS-slug
+├── wiki/                # knowledge distilled from them
+└── skills/              # the skill library
+    ├── index.tsv        # the skill register
+    └── textchart/       # charts in plain text
 ```
 
 **How**: indent two spaces per level, `└─` for the last entry and `├─` for the rest; put the comment after two spaces.
@@ -54,38 +53,45 @@ ai/
 
 ### Two, a matrix: who touches what
 
-For "what does this project do, and what does each action actually touch". This is the real structure of **spinip** (8 verbs × 9 modules, computed from the verb branches):
+For "what does this project do, and what does each action actually touch". This is the real structure of **spinip** — a Zig tool that pins edge IPs — computed from the verb branches in `src/main.zig`: **8 verbs × 9 modules**.
 
 ```text
-动词     cache cidr  prober doh   sites atomic sudo  flush service
-───────────────────────────────────────────────────────────────────
-info     ●     ○
-check    ·     ○     ●      ○
-test     ·     ·     ●      ○     ●
-apply    ·     ·     ·      ·           ●      ○     ○
-host     ·                              ●
-clean    ·                              ●            ○
-site                              ●
-service                                                    ●
+verb     cache  cidr  prober  doh  sites  atomic  sudo  flush  service
+──────────────────────────────────────────────────────────────────────
+info     ●      ○
+check    ·      ○     ●       ○
+test     ·      ·     ●       ○    ○
+apply    ·      ·     ·       ·           ●       ○     ○
+host     ·                                ●
+clean    ·                                ●       ○     ○
+site                               ●
+service                                                        ●
 ```
 
-`●` main, `○` key, `·` shared. **A symbol in the cell beats a tick and a cross** — "it touches it" is not a conclusion; "what it does when it touches it" is.
+`●` main, `○` key, `·` shared; an empty cell means the verb cannot reach that module at all. **A symbol in the cell beats a tick and a cross** — "it touches it" is not a conclusion; "what it does when it touches it" is.
 
 **What this matrix proves**:
 
 - **`info` cannot reach `doh` / `prober` / `atomic`** — "a bare command probes nothing and never asks for sudo" is not a matter of discipline, it is **structurally out of reach**.
-- **`check` and `apply` share a branch**: `check` returns on the `untouched` path; only `apply` calls `atomic.writeHosts` (→ `sudo.run`) and flushes the resolver cache.
-- **`atomic` is only on the write path**: `host` and `clean` read and clean, they do not write.
+- **`check` and `apply` share a branch**: `check` returns on the `untouched` path; only `apply` calls `atomic.writeHosts` (→ `sudo.run`).
+- **`atomic` is the only module that touches the hosts file, and `sudo` sits on its write path**: `apply` writes the pins and `clean` removes them — one sudo each, when the file is root-owned — while `host` only reads the pin list.
 
-**The words in the table, the shape in the diagram** — what each cell actually does goes in a table:
+**The words in the table, the shape in the diagram** — what each cell actually does is a row of prose; the diagram keeps the shape:
 
 | verb | main module | key coupling | shared reach |
 |---|---|---|---|
 | `info` | `cache.zig` reads the cache | `cidr.zig` expands preset names | — |
 | `check` | `prober.zig` probes and ranks | `cidr.zig` preset table, `doh.zig` dns baseline | `cache.zig` |
+| `test` | `prober.zig` measures one domain | `doh.zig` resolves the domain, `sites.zig` fills the probe path | `cidr.zig`, `cache.zig` |
 | `apply` | `atomic.zig` writes hosts | `sudo.zig` elevates, once, `flush.zig` flushes the resolver cache | `prober.zig`, `doh.zig`, `cidr.zig`, `cache.zig` |
+| `host` | `atomic.zig` reads the pin list | — | `cache.zig` |
+| `clean` | `atomic.zig` removes the marked block | `flush.zig` flushes the resolver cache, `sudo.zig` elevates when the hosts file is root-owned | `cache.zig` |
+| `site` | `sites.zig` prints the site library | — | — |
+| `service` | `service.zig` schedules the service | — | — |
 
-**A matrix is where ASCII is strongest**: it is a table, so it lines up by itself and it diffs by itself. **The words belong in the table, the shape in the diagram** — what each cell actually does goes in a table; the matrix keeps the shape.
+Eight verbs and nine modules: the empty cells carry as much information as the full ones, because each empty cell is a promise the code already keeps.
+
+**A matrix is where ASCII is strongest**: it is a table, so it lines up by itself and it diffs by itself.
 
 **The trap**: keep the column names short; rows are verbs, columns are modules — the other way round the reader cannot follow.
 
@@ -93,13 +99,13 @@ The method and more examples: [code-structure-matrix](https://github.com/edwinjh
 
 ### Three, boxes: subsystems and dependencies
 
-```
+```text
 ┌─────────┐        ┌─────────┐        ┌─────────┐
 │ client  │───────▶│ worker  │───────▶│ origin  │
 └─────────┘        └─────────┘        └─────────┘
       ▲                  │
       └──────────────────┘
-        SVG 回传
+        SVG returns
 ```
 
 **How**:
@@ -122,8 +128,8 @@ The method and more examples: [code-structure-matrix](https://github.com/edwinjh
 ````
 
 - Use ` ```text `, not ` ``` ` — the latter may apply syntax highlighting and paint the box lines in colours.
-- **A GitHub code block is about 100 columns wide**; past that it scrolls sideways, and a phone is narrower still. **Keep the diagram under 80 columns** and everyone can read it.
-- **No emoji** in trees, matrices or boxes — an emoji is two cells wide and it pushes the box lines out of line. Emoji only where there is no frame.
+- **Keep the diagram under 80 columns.** GitHub sets no column limit of its own: a code block wider than the viewport scrolls sideways, and a phone is narrower still. 80 columns is this project's convention — it also fits a terminal and a diff view without scrolling.
+- **No emoji** in trees, matrices or boxes — emoji width is not fixed: the same glyph can take one cell in one terminal and two in another, so a frame whose right edge depends on it breaks. Emoji only where there is no frame.
 
 ## How it splits work with mermaid
 
@@ -145,9 +151,13 @@ The method and more examples: [code-structure-matrix](https://github.com/edwinjh
 
 ## The tool (not built yet)
 
-draw's structure spec (`n=` nodes, `e=` edges, `b=` boundaries) draws architecture, sequence, class and ER diagrams — but it draws SVG.
+The character backend that draws the data charts is **one Rust binary with no runtime dependencies** — version 0.5.0, published on crates.io, as a NuGet tool package and as a GitHub release. It draws the **fourteen data forms**: `bar`, `stacked`, `sparkline`, `line`, `dot`, `heatmap`, `pictogram`, `matrix`, `gantt`, `bullet`, `diverging`, `funnel`, `boxplot`, `quadrant`. The figures on the data-chart pages are that backend's own output, re-rendered at build time and compared against a snapshot in CI.
 
-**Rendering those structure specs into characters is not built yet.** When it is, this article can work like the first one: every example generated by the backend, with CI comparing the snapshots.
+Its `matrix` form is a **state grid** — `✓ ok`, `▲ warn`, `✗ no` — not a reachability matrix of modules; the matrix above is a different thing.
+
+draw's structure spec (`n=` nodes, `e=` edges, `b=` boundaries) draws architecture (`archmap`), sequence, ER and class diagrams — but it draws SVG.
+
+**Rendering a structure spec into characters is not built yet.** Until it is, every structure diagram on this page is hand-written ASCII, while the charts on the other pages are generated.
 
 ## The one line to remember
 

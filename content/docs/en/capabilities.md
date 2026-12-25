@@ -1,6 +1,6 @@
 ---
 title: "Everything textchart can do"
-desc: "Fourteen forms, seven flags, four output conventions, what the backend refuses — on one page, with the real output of each form."
+desc: "Fourteen forms, nine flags, four output conventions, and the exact errors the backend returns — with the real output of every form."
 group: how
 order: 5
 ---
@@ -18,22 +18,28 @@ $ cargo install textchart
 $ textchart apply demos/gonet-code-stats.json
 ```
 
-One binary, no runtime dependencies.
+The backend is Rust, and the crate is the whole tool: a spec in, characters out, one binary, no runtime dependencies. The current release is v0.5.0, published to crates.io, as a NuGet tool package, and as GitHub release tarballs.
 
 ## Two ways to call it
 
-**A document** — its `type` says which shape to draw:
+**A document.** `textchart apply <spec.json|->` reads the document, and the `type` field inside it says which shape to draw. `-` reads standard input, and `--type` overrides the type the document carries.
 
 ```console
 $ textchart apply demos/gonet-code-stats.json
-$ textchart apply --type bar demos/gonet-code-stats.json   # another shape
+$ textchart apply --type stacked demos/gonet-code-stats.json   # another shape, same data
+$ cat demos/gonet-code-stats.json | textchart apply -           # standard input
 ```
 
-**Flags** — the data on the command line, no file. This is the path a script
-takes: no temporary document, nothing to clean up.
+**Flags.** `textchart <form> [flags]` puts the data on the command line, with no file to create and nothing to clean up afterwards. This is the path a script takes.
 
 ```console
 $ textchart bar --item dev=10192 --item test=12841
+```
+
+A form subcommand takes no file. Hand it one and it sends you to `apply`:
+
+```console
+$ textchart bar demos/gonet-code-stats.json
 ```
 
 Every form has its own data flags, because every form has its own shape:
@@ -51,13 +57,13 @@ Every form has its own data flags, because every form has its own shape:
 | `boxplot` | `--row LABEL=MIN,Q1,MED,Q3,MAX` |
 | `quadrant` | `--item NAME=X,Y,VALUE` `--group NAME` |
 
-**And you do not need the CLI at all**: an agent that reads these rules can
-draw the chart itself. The CLI is for the same chart every time, and for
-numbers that come from a pipeline.
+A flag value splits at the first `=`, so the label is everything before it and may contain commas; where the flag carries several numbers, what follows splits on commas too. `--point X,Y` carries its two numbers without an `=` at all, and `--levels`, `--unit` and `--max` take a bare number.
+
+**And you do not need the CLI at all.** An agent that reads these rules can draw the chart itself; the output is text either way. The CLI earns its place in three cases: the same chart every time, where the output does not drift with the model; numbers that arrive from a pipeline — CI, a release script, a cron job; and when the document itself is the unit of work, one JSON that several backends read.
 
 ## The fourteen forms
 
-Every block is the output this binary produced; the command and the output match.
+Every block below is the output this binary produced; the command and the output match.
 
 {{capabilities}}
 
@@ -66,14 +72,16 @@ Every block is the output this binary produced; the command and the output match
 | flag | what it does |
 |---|---|
 | `--mode block\|emoji` | block glyphs (safe in a code block) or emoji (for a table cell) |
-| `--width N` | how wide the drawn area is, in cells |
-| `--height N` | the rows of a line chart; the rows of a quadrant grid |
-| `--cell` | the bar glyphs only — for a table cell whose label and numbers have their own columns |
-| `--mini` | the shape only: no value columns, no legend |
-| `--with-source` | the chart together with the document it came from |
-| `--no-legend` | leave the legend out |
-| `--title TEXT` | the caption |
+| `--width N` | how wide the drawn area is, in cells — 24 by default, 40 for a line chart |
+| `--height N` | how many rows a line chart takes; 0 means as many as the range needs |
+| `--title TEXT` | the caption — a line chart draws it under the plot, the other forms do not print it |
 | `--max N` | the upper bound of the value axis |
+| `--cell` | the bar glyphs only — for a table cell whose label and numbers have their own columns; 16 cells wide, and `--width` does not change that — only a document's own `width` field does |
+| `--mini` | the shape only: no value columns, no legend — except a heatmap and a matrix, which keep the legend that names their glyphs |
+| `--with-source` | the chart, then the spec behind it, so the numbers are never lost |
+| `--no-legend` | leave the legend out |
+
+Not every flag means the same thing on both paths. `--type` belongs to `apply` alone — a form subcommand refuses it — while `--max` is accepted by both, and on `apply` it overrides the document's own `max` field. On `apply`, a document's `width` field beats the flag, and a quadrant grid takes its size from the document's `width` and `height` fields (15 × 9 by default), not from the flags. And `--mode emoji` gives thirteen of the fourteen forms an emoji version; of those thirteen, three — the sparkline, the dot plot and the box plot — render exactly as the character version, and the line chart is the one that has none of its own, because a line is carried by height and box drawing. [The emoji article](/docs/emojichart/) covers what the swap costs.
 
 ```console
 $ textchart apply --mode emoji   demos/gonet-code-stats.json  # emoji glyphs
@@ -81,35 +89,59 @@ $ textchart apply --cell        demos/gonet-code-stats.json  # the bar alone
 $ textchart apply --mini        demos/gonet-code-stats.json  # the shape alone
 $ textchart apply --with-source demos/gonet-code-stats.json  # the chart and the data
 $ textchart line --series "tun=4.1,4.6,5.0,4.2" --width 60 --height 10
+$ textchart bar --item dev=10192 --item test=12841 --max 20000
 $ textchart validate demos/gonet-code-stats.json
 $ textchart kinds
+$ textchart --help
+$ textchart bar --help
 ```
 
 ## What the output always does
 
-1. **The numbers travel with the chart.** A bar has no scale, so the exact value goes with it; a sparkline shows a shape, so the last value and the range go with it.
-2. **Colour is never the only encoding.** Every glyph set comes with a legend; the state shapes carry a symbol as well.
+1. **The numbers travel with the chart.** A bar has no scale, so the exact value and the share go with it; a sparkline shows a shape, so the last value and the range go with it.
+2. **Colour is never the only encoding.** The state shapes carry a symbol of their own (`✓ ok · ▲ warn · ✗ no` in characters, `✅ ok · ⚠️ warn · ❌ no` in emoji), so the state reads without the colour, and several charts print a legend naming their glyphs — a stacked bar's shares, a heatmap's shades, a matrix's states, a pictogram's unit.
 3. **Discrete data is not connected.** A scatter plot is dots — a line between them would be a claim the data does not make.
 4. **A share too small to see is still a share.** A non-zero value always gets at least one cell.
 
+A heatmap has one rule of its own: one glyph per level, and a legend that names every level and adds `· 0` when a cell rounds to zero — because a glyph with no legend entry is a glyph nobody can read.
+
 ## What it refuses
 
-| it says | why |
-|---|---|
-| `unknown type "heatmap"` | it cannot draw it, so it says so and lists what it can |
-| `the document has no "type"` | name the shape, or let a subcommand name it |
-| `heatmap levels must be 1..=4` | two levels sharing a glyph makes the legend lie |
-| `quadrant needs "items"` | it names the field it needs |
+```console
+$ echo '{"type":"nope"}' | textchart apply -
+unknown type "nope" — this backend draws: bar, stacked, sparkline, dot, heatmap, pictogram, matrix, gantt, bullet, diverging, funnel, boxplot, line, quadrant
 
-A gantt task **without a fixed date** is not drawn at all — the output says how many it skipped.
+$ echo '{"spec":"textchart/v1"}' | textchart apply -
+the document has no "type" — name the shape ("type": "bar") or use a subcommand
+
+$ echo '{"type":"heatmap","levels":5,"rows":[{"label":"a","values":[1]}]}' | textchart apply -
+heatmap levels must be 1..=4 — the glyph set has four shades, and two levels sharing a glyph is a lie
+
+$ echo '{"type":"quadrant"}' | textchart apply -
+quadrant needs "items": [{"name":…,"x":0.2,"y":0.8}]
+
+$ echo '{"spec":"textchart/v2","type":"bar","data":[{"label":"a","value":1}]}' | textchart apply -
+unknown spec version "textchart/v2" (this backend speaks textchart/v1)
+```
+
+Every refusal names the thing it needs: the shape it can draw, the field it is missing, or the limit that was crossed. A heatmap takes at most four levels because the glyph set has four shades — two levels sharing one glyph is a lie the legend would tell.
+
+A gantt task without a fixed date is not drawn at all, and the output says how many it skipped. It is not an error: the rest of the chart still comes out.
+
+```console
+$ echo '{"type":"gantt","scale":["W1","W2"],"tasks":[{"label":"design","start":0,"len":1},{"label":"third party","start":1,"len":1,"tentative":true}]}' | textchart apply -
+            W1  W2
+design      ███
+skipped 1 entry without a fixed date
+```
 
 ## The spec
 
-`textchart/v1` is one JSON document that several backends read: characters here, SVG through [draw](https://x-cmd.com/draw) (`?d=`), mermaid source. The data half is a restricted profile of draw's payload; the extension half covers the shapes draw has no type for.
+`textchart/v1` is one JSON document that several backends read: the characters here, SVG through [draw](https://x-cmd.com/draw) (`?d=`), and mermaid source, which this site generates for the bar and sparkline documents. The data half is a restricted profile of draw's payload; the extension half covers the shapes draw has no type for. Neither owns the other: the relationship is a profile, not ownership.
 
 - The full specification: [`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md)
 - Example documents: [`demos/`](https://github.com/textchart/textchart/tree/main/demos)
 
 ## The one line to remember
 
-**The capability list is here, the rules are [next](/docs/rules/), the practice is [here](/docs/practice/), and the limits are in [the last chapter](/docs/limits/).**
+**The capability list is here, the rules are [before it](/docs/rules/), the practice is [next](/docs/practice/), and the limits are in [the last chapter](/docs/limits/).**

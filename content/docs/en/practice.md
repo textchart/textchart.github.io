@@ -1,6 +1,6 @@
 ---
-title: "release notes, issues, READMEs: where the chart goes"
-desc: "Real code statistics from a Go project, placed in four places — the terminal, CI output, release notes, an issue and a README — with characters, emoji or SVG in each."
+title: "One dataset, four places: the terminal, release notes, an issue, a README"
+desc: "Real code statistics from a Go project, placed in four places — the terminal and CI output, the release notes, an issue and a README — with characters, emoji or SVG in each."
 group: practice
 order: 5
 ---
@@ -10,27 +10,29 @@ order: 5
 价值：同一份数据，四个地方四种放法，不用每次重新想。
 -->
 
-One set of statistics lands in four places when you ship: **the terminal** (the release script prints it on the spot), **CI output**, **the release notes**, and the **README**.
+One set of statistics lands in four places when you ship: **the terminal and CI output** (the release script prints it on the spot), **the release notes**, **an issue**, and the **README**.
 
-Those four places can render different things, so the chart is placed differently in each. **The numbers never disagree, because all four read the same data document.**
+Those four places can render different things, so the chart is placed differently in each. **No chart is ever recomputed: every one of them reads the same data document.**
 
-The example is real statistics from a Go project (`gonet`): how many lines of development, test and build code. **That repository is private**, so the numbers are here and the link is not — which is a reminder of its own: before you quote real numbers, work out whether a reader can check them.
+The example is real statistics from a Go project (`gonet`): how many lines of development, test and build code. **That repository is private**, so the numbers are here and the link is not — a reminder of its own kind: before you quote real numbers, work out whether a reader can check them.
 
 ## First: fix the counting rules, not the chart
 
 The rules come first, or two runs cannot be compared:
 
-| category | what it covers | numbers |
-|---|---|---|
-| development | `internal/**/*.go`, `cmd/**/*.go`, excluding `_test.go` | 55 files / 10,192 lines |
-| test | `**/*_test.go`, `test/` (the e2e scripts) | 62 files / 12,841 lines |
-| build | `dist/` (release script, Cloudflare Worker, wrangler config), `go.mod`, `go.sum`, `.gitignore` | 7 files / 697 lines |
+| category | label in the document | what it covers | numbers |
+|---|---|---|---|
+| development | 开发 | `internal/**/*.go`, `cmd/**/*.go`, excluding `_test.go` | 55 files / 10,192 lines |
+| test | 测试 | `**/*_test.go`, `test/` (the e2e scripts) | 62 files / 12,841 lines |
+| build | 构建 | `dist/` (release script, Cloudflare Worker, wrangler config), `go.mod`, `go.sum`, `.gitignore` | 7 files / 697 lines |
 
 Three rules that have to be written down:
 
 - Count only **files git tracks** (`git ls-files`) — not the `dist/out/` artifacts, not `node_modules/`.
 - **Physical lines**, not lines-after-stripping-comments — it has to match `wc -l`.
-- `vendor/` gets **its own row**, out of the main table: it holds 2.1 million lines, 89 times everything else put together, and putting it in the same table flattens the three categories into one line.
+- `vendor/` gets **its own row**, out of the main table: it holds about 2.1 million lines, 89 times everything else put together, and putting it in the same table flattens the three categories into one line.
+
+One run produces 124 files and 23,730 lines, and every number below is a reading of that one run.
 
 If the rules drift, comparability across versions does not exist.
 
@@ -42,16 +44,18 @@ The counting script does not draw anything. It emits a document:
 {
   "spec": "textchart/v1",
   "type": "bar",
-  "title": "gonet code statistics — v0.6.0",
+  "title": "gonet 代码统计 —— v0.6.0",
   "data": [
-    { "label": "development", "value": 10192 },
-    { "label": "test", "value": 12841 },
-    { "label": "build", "value": 697 }
+    { "label": "开发", "value": 10192 },
+    { "label": "测试", "value": 12841 },
+    { "label": "构建", "value": 697 }
   ]
 }
 ```
 
-Every place after this is a rendering of it, not a second computation. **Disagreement is the dangerous part**: a bar saying 43% next to a table saying 10,192 lines, with no way to tell which to believe.
+The labels are Chinese because this is the demo file in the repository, and the same document renders both language versions of the site.
+
+Every place after this is a rendering of it, not a second computation. The percentages in the output are computed from these three numbers, and the file counts in the tables come from the same counting run. **Disagreement is the dangerous part**: a bar saying 42.9% next to a table saying 10,192 lines, with no way to tell which to believe.
 
 ---
 
@@ -59,7 +63,7 @@ Every place after this is a rendering of it, not a second computation. **Disagre
 
 **No renderer, so characters only.** This is the character version's one home.
 
-```text
+```console
 $ textchart apply demos/gonet-code-stats.json
 开发 ███████████████████░░░░░     10,192   42.9%
 测试 ████████████████████████     12,841   54.1%
@@ -72,21 +76,37 @@ $ textchart apply demos/gonet-code-stats.json
 - **Not emoji**: a glyph is two cells wide, and its width is not even consistent; in a narrow terminal the bar bursts.
 - The value always follows — logs get grepped, truncated and parsed downstream, **a log without numbers is not a log**.
 
+A release script that has no document file to hand uses the other path: the data goes on the command line, and the output is the same chart.
+
+```console
+$ textchart bar --item 开发=10192 --item 测试=12841 --item 构建=697
+开发 ███████████████████░░░░░     10,192   42.9%
+测试 ████████████████████████     12,841   54.1%
+构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%
+```
+
 ---
 
 ## Case two: release notes
 
 **GitHub renders SVG**, so a chart or a table both work here.
 
-**The safe move is an emoji bar inside a table**:
+**The safe move is an emoji bar inside a table**. The bar is the shape alone, one row per line, so the label and the numbers get their own columns:
+
+```console
+$ textchart apply demos/gonet-code-stats.json --cell --mode emoji
+🟦🟦🟦🟦🟦🟦⬜⬜
+🟦🟦🟦🟦🟦🟦🟦🟦
+🟦⬜⬜⬜⬜⬜⬜⬜
+```
 
 | category | files | lines | share | |
 |---|---|---|---|---|
-| development | 55 | 10,192 | 42.9% | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
-| test | 62 | 12,841 | 54.1% | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
-| build | 7 | 697 | 2.9% | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| development | 55 | 10,192 | 42.9% | 🟦🟦🟦🟦🟦🟦⬜⬜ |
+| test | 62 | 12,841 | 54.1% | 🟦🟦🟦🟦🟦🟦🟦🟦 |
+| build | 7 | 697 | 2.9% | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 
-Aligning is the table's job, so the emoji does not have to worry about its width; **the numbers sit in the columns next to it**, so a reader who wants an exact value has somewhere to get it.
+Aligning is the table's job, so the emoji does not have to worry about its width; **the numbers sit in the columns next to it**, so a reader who wants an exact value has somewhere to get it. The build row still gets one filled cell — a share too small to see is still a share.
 
 **If you want interaction and a scale**, use SVG ([draw](https://x-cmd.com/draw)):
 
@@ -110,9 +130,9 @@ This release brings the test suite to 12,841 lines (54.1%) — 1.26× the develo
 
 | category | files | lines | share | |
 |---|---|---|---|---|
-| development | 55 | 10,192 | 42.9% | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
-| test | 62 | 12,841 | 54.1% | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
-| build | 7 | 697 | 2.9% | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| development | 55 | 10,192 | 42.9% | 🟦🟦🟦🟦🟦🟦⬜⬜ |
+| test | 62 | 12,841 | 54.1% | 🟦🟦🟦🟦🟦🟦🟦🟦 |
+| build | 7 | 697 | 2.9% | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 
 <details><summary>The rules</summary>
 
@@ -131,15 +151,22 @@ A README is a **long-lived document**, and that changes the rules:
 - **Do not lean on an external image host** — the link breaks. Either commit the SVG (`docs/`) or have CI generate and commit it; if that is too much, use characters.
 - **The hidden benefit of characters in a README: they never break.** No external dependency means no "the image is gone".
 
-So the most robust README combination is **a table plus a character bar** (or just the table):
+So the most robust README combination is **a table plus a character bar** (or just the table). The bar is the shape alone again, this time in one-cell block glyphs:
+
+```console
+$ textchart apply demos/gonet-code-stats.json --cell
+█████████████░░░
+████████████████
+█░░░░░░░░░░░░░░░
+```
 
 | category | files | lines | share | |
 |---|---|---|---|---|
-| development | 55 | 10,192 | 42.9% | `██████████░░░░░░░░░░` |
-| test | 62 | 12,841 | 54.1% | `████████████████████` |
-| build | 7 | 697 | 2.9% | `█░░░░░░░░░░░░░░░░░░░` |
+| development | 55 | 10,192 | 42.9% | `█████████████░░░` |
+| test | 62 | 12,841 | 54.1% | `████████████████` |
+| build | 7 | 697 | 2.9% | `█░░░░░░░░░░░░░░░` |
 
-Those three rows are the **character version** (aligned in a code block); the table above them is the **emoji version**. Same data, two placements: characters in a README (nothing to depend on), emoji in a GitHub table (the table does the aligning).
+Same data, two placements: characters in a README (nothing to depend on), emoji in a GitHub table (the table does the aligning).
 
 ---
 
@@ -147,15 +174,23 @@ Those three rows are the **character version** (aligned in a code block); the ta
 
 | where | what it can render | what to put | why |
 |---|---|---|---|
-| terminal / CI output | nothing at all | **characters** (`--mode block`) | no renderer; the numbers must follow |
+| terminal / CI output | text and nothing else | **characters** (`--mode block`) | no renderer; the numbers must follow |
 | release notes | SVG + tables | **emoji in a table**, or SVG | GitHub renders the table, so the emoji need not align itself |
 | an issue | SVG + tables | **emoji in a table**, details folded | readers came for the conclusion |
 | a README | SVG + tables | **table + character bar** | long-lived; no external images; characters never break |
+
+The medium decides the renderer; the data document decides the numbers.
 
 ## For agents: one place to read it all
 
 The rules on this site, packaged for agents to read offline — one skill, named
 after the project, mirrored from the repository: the [skill](/skills/textchart/).
+
+Reading it is enough to draw the chart. The output is text, so an agent can
+produce it without the CLI installed. The CLI earns its place in three cases:
+the same chart every time, where the output does not drift with the model;
+numbers that arrive from a pipeline — CI, a release script, a cron job; and
+the document itself as the unit of work, one JSON that several backends read.
 
 ## The one line to remember
 

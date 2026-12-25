@@ -191,14 +191,14 @@ function expand(content, lang = 'en') {
   content = content.replace(/\{\{datalink:([a-z0-9-]+)\}\}/g, (_, name) => {
     const url = datalink(name);
     if (!url) return `<!-- missing datalink: ${name} -->`;
-    return `<a class="datalink" href="${url}">数据原文</a>`;
+    return `<a class="datalink" href="${url}">${lang === 'zh' ? '数据原文' : 'the source data'}</a>`;
   });
 
   // {{fig:<backend>:<name>}}      a figure with a caption
   // {{chart:<backend>:<name>}}    the same, bare — for grids
   // {{fig:<name>::<caption>}}     a caption of your own
   return content.replace(
-    /\{\{(fig|chart|capabilities)(?::(demo|emoji|cell|line|mermaid|draw|spec))?(?::([a-z0-9-]+))?(?:::([^}]+))?\}\}/g,
+    /\{\{(fig|chart|capabilities|cell)(?::(demo|emoji|cell|line|mermaid|draw|spec))?(?::([a-z0-9-]+))?(?:::([^}]+))?\}\}/g,
     (_, kind, backend, name, caption) => {
       if (kind === 'capabilities') {
         // the shared capability section, written by the demo renderer
@@ -248,7 +248,8 @@ function expand(content, lang = 'en') {
 
 /** A chart is a figure with a caption; `chart` is the bare body. */
 function wrap(kind, caption, body) {
-  if (kind === 'chart') return body;
+  // `cell` is a bare body too: it is one bar, meant to sit in a table cell
+  if (kind === 'chart' || kind === 'cell') return body;
   if (!caption) return `<figure class="fig">\n  ${body}\n</figure>`;
   return `<figure class="fig">\n  <figcaption class="fig-head"><span class="fig-label">${esc(caption)}</span></figcaption>\n  ${body}\n</figure>`;
 }

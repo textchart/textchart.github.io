@@ -112,7 +112,7 @@ desc: "SVG 图要渲染器，也要网络，而 CI 输出、提交信息、纯�
 
 ```bash
 cargo install textchart
-textchart bar demos/gonet-code-stats.json
+textchart apply demos/gonet-code-stats.json
 ```
 
 ```text
@@ -122,5 +122,7 @@ textchart bar demos/gonet-code-stats.json
 ```
 
 > 装在 crates.io 上（`crates.io/crates/textchart`），一个二进制，不带任何运行时依赖。
+
+而且你什么都不用装：读完 [skill](/skills/textchart/) 的 agent 自己就能画。CLI 是给另一半的活用的 —— 每次都要同一张图，以及数字来自流水线的时候。
 
 ## 文档

@@ -83,14 +83,15 @@ Fourteen forms, grouped by the shape of the data. Every block below is the chara
 </div>
 ## Fourteen forms, one command each
 
-**The subcommand says which shape to draw; the document says what to draw.**
+**The document says what to draw; the command says how to hand it over.**
 
 ```console
-$ textchart bar demos/gonet-code-stats.json      # a bar chart
-$ textchart line demos/tun-latency.json          # a line chart
-$ textchart sparkline demos/test-duration.json    # a sparkline table
-$ textchart render demos/gonet-code-stats.json    # draw the shape in the document
+$ textchart apply demos/gonet-code-stats.json      # a bar chart
+$ textchart apply demos/tun-latency.json          # a line chart
+$ textchart sparkline --series "join=4.1,4.6,5.0" # the same, from flags
 ```
+
+A document is the unit of work; the flags are the shortcut a script takes.
 
 | subcommand | form | the document wants |
 |---|---|---|
@@ -408,7 +409,7 @@ A line is the easiest shape to get wrong — it has to carry a **slope**, and a 
 So we **ported the asciigraph algorithm into this CLI** (MIT; the original is the JavaScript `asciichart`) — the interpolation, the grid, the box-drawing transitions, none of it rewritten. After the port the output is character-for-character the same as the original (a test holds it there).
 
 ```console
-$ textchart line demos/tun-latency.json
+$ textchart apply demos/tun-latency.json
 ```
 
 {{fig:line:tun-latency}}
@@ -431,7 +432,7 @@ $ textchart line demos/tun-latency.json
 1. **Exact values plus a sense of proportion: put a bar in the table** (a table should carry exact values anyway). To get the glyphs for one cell:
 
    ```console
-   $ textchart render demos/gonet-code-stats.json --mode emoji --cell
+   $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
    🟦🟦🟦🟦🟦🟦⬜⬜
    🟦🟦🟦🟦🟦🟦🟦🟦
    🟦⬜⬜⬜⬜⬜⬜⬜⬜

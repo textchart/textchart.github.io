@@ -60,7 +60,7 @@ order: 5
 **没有渲染器，所以只能是字符。** 这是字符版唯一的主场。
 
 ```text
-$ textchart render demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
 开发 ███████████████████░░░░░     10,192   42.9%
 测试 ████████████████████████     12,841   54.1%
 构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%

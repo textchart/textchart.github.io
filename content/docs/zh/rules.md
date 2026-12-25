@@ -27,7 +27,7 @@ emoji:  开发 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦�
 `block` 用在代码块。`emoji` 用在表格单元格里，而且要加 `--cell` —— 只输出条形那一段，标签与数字交给表格自己的列：
 
 ```console
-$ textchart render demos/gonet-code-stats.json --mode emoji --cell
+$ textchart apply demos/gonet-code-stats.json --mode emoji --cell
 🟦🟦🟦🟦🟦🟦⬜⬜
 ```
 

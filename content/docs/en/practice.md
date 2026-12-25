@@ -60,7 +60,7 @@ Every place after this is a rendering of it, not a second computation. **Disagre
 **No renderer, so characters only.** This is the character version's one home.
 
 ```text
-$ textchart render demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
 开发 ███████████████████░░░░░     10,192   42.9%
 测试 ████████████████████████     12,841   54.1%
 构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%

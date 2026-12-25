@@ -54,7 +54,7 @@ order: 6
 于是 textchart 与 draw **不是二选一**：同一份数据文档，两个出口。终端里用字符，release notes 里用 SVG，数字一致，因为它们读的是同一份文档。
 
 ```console
-$ textchart render demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
 开发 ███████████████████░░░░░     10,192   42.9%
 测试 ████████████████████████     12,841   54.1%
 构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%

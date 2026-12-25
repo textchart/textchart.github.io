@@ -27,7 +27,7 @@ emoji:  开发 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦�
 `block` for code blocks. `emoji` for a table cell, and it wants `--cell` — the bar glyphs only, so the label and the numbers get their own table columns:
 
 ```console
-$ textchart render demos/gonet-code-stats.json --mode emoji --cell
+$ textchart apply demos/gonet-code-stats.json --mode emoji --cell
 🟦🟦🟦🟦🟦🟦⬜⬜
 ```
 

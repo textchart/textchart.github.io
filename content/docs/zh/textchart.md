@@ -82,14 +82,15 @@ order: 1
 </div>
 ## 十四种形式，一条命令一种
 
-**subcmd 说画成什么形状，文档说画什么数据。**
+**文档说画什么数据，命令说怎么把它交进来。**
 
 ```console
-$ textchart bar demos/gonet-code-stats.json      # 横条
-$ textchart line demos/tun-latency.json          # 折线
-$ textchart sparkline demos/test-duration.json    # 迷你趋势
-$ textchart render demos/gonet-code-stats.json    # 按文档里的 type 画
+$ textchart apply demos/gonet-code-stats.json      # 横条
+$ textchart apply demos/tun-latency.json          # 折线
+$ textchart sparkline --series "join=4.1,4.6,5.0" # 同一张图，用参数交
 ```
+
+文档是干活的单位；参数是脚本抄的近路。
 
 | subcmd | 形式 | 文档要什么 |
 |---|---|---|
@@ -407,7 +408,7 @@ $ textchart render demos/gonet-code-stats.json    # 按文档里的 type 画
 所以我们**把 asciigraph 的算法移植进了这个 CLI**（MIT；原版是 JS 的 asciichart）——插值、网格、框线字符的转折，一行不差。移植后与原版逐字相同（有测试盯着）。
 
 ```console
-$ textchart line demos/tun-latency.json
+$ textchart apply demos/tun-latency.json
 ```
 
 {{fig:line:tun-latency}}
@@ -430,7 +431,7 @@ $ textchart line demos/tun-latency.json
 1. **精确值 + 比例感，用表格嵌条**（表格本来就该给精确值）。终端里想放表格，用 `--cell` 拿到那一格该有的字符：
 
    ```console
-   $ textchart render demos/gonet-code-stats.json --mode emoji --cell
+   $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
    🟦🟦🟦🟦🟦🟦⬜⬜
    🟦🟦🟦🟦🟦🟦🟦🟦
    🟦⬜⬜⬜⬜⬜⬜⬜⬜

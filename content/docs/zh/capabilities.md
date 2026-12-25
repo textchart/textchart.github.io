@@ -14,18 +14,42 @@ order: 5
 
 ```console
 $ cargo install textchart
-$ textchart bar demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
 ```
 
 一个二进制，不带运行时依赖。
 
-## 命令怎么排
+## 两种调用方式
 
-跟 git / docker / go 一样：**subcmd → 参数 → 文件**。
+**一份文档** —— 由文档里的 `type` 决定画哪种形状：
 
 ```console
-$ textchart bar --mode emoji demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
+$ textchart apply --type bar demos/gonet-code-stats.json   # 换一种形状
 ```
+
+**只用参数** —— 数据直接写在命令行上，不用文件。这是脚本走的路：不必先落一个临时文档，也不用收拾它。
+
+```console
+$ textchart bar --item dev=10192 --item test=12841
+```
+
+每种形式的参数都不同，因为每种形式的形状都不同：
+
+| 形式 | 数据参数 |
+|---|---|
+| `bar` `stacked` `diverging` `funnel` | `--item LABEL=VALUE` |
+| `pictogram` | `--item LABEL=VALUE` `--unit N` |
+| `bullet` | `--item LABEL=VALUE,TARGET` |
+| `sparkline` `line` | `--series NAME=V1,V2,…` `--label NAME` |
+| `dot` | `--point X,Y` |
+| `heatmap` | `--row LABEL=V1,V2,…` `--levels N` |
+| `matrix` | `--col NAME` `--row LABEL=STATE,STATE,…` |
+| `gantt` | `--task LABEL=START,LEN` `--scale NAME` |
+| `boxplot` | `--row LABEL=MIN,Q1,MED,Q3,MAX` |
+| `quadrant` | `--item NAME=X,Y,VALUE` `--group NAME` |
+
+**而且你根本不必用 CLI**：读完这些规矩的 agent 自己就能画。CLI 是给「每次都要同一张图」、以及「数字来自流水线」这两种情况的。
 
 ## 十四种形式
 
@@ -44,14 +68,15 @@ $ textchart bar --mode emoji demos/gonet-code-stats.json
 | `--mini` | 只出形状：没有数字列，没有图例 |
 | `--with-source` | 图连着它的数据原文一起输出 |
 | `--no-legend` | 不要图例 |
+| `--title TEXT` | 标题 |
+| `--max N` | 值轴的上界 |
 
 ```console
-$ textchart bar --mode emoji   demos/gonet-code-stats.json  # emoji 字形
-$ textchart bar --cell        demos/gonet-code-stats.json  # 只出条形
-$ textchart bar --mini        demos/gonet-code-stats.json  # 只出形状
-$ textchart bar --with-source demos/gonet-code-stats.json  # 图 + 数据
-$ textchart line --width 60 --height 10 demos/tun-latency.json
-$ textchart render demos/gonet-code-stats.json             # 按文档里的 type 画
+$ textchart apply --mode emoji   demos/gonet-code-stats.json  # emoji 字形
+$ textchart apply --cell        demos/gonet-code-stats.json  # 只出条形
+$ textchart apply --mini        demos/gonet-code-stats.json  # 只出形状
+$ textchart apply --with-source demos/gonet-code-stats.json  # 图 + 数据
+$ textchart line --series "tun=4.1,4.6,5.0,4.2" --width 60 --height 10
 $ textchart validate demos/gonet-code-stats.json
 $ textchart kinds
 ```

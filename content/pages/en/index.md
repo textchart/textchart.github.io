@@ -113,7 +113,7 @@ desc: "An SVG chart needs a renderer and a network; CI output, commit messages a
 
 ```bash
 cargo install textchart
-textchart bar demos/gonet-code-stats.json
+textchart apply demos/gonet-code-stats.json
 ```
 
 ```text
@@ -123,5 +123,7 @@ textchart bar demos/gonet-code-stats.json
 ```
 
 > On crates.io (`crates.io/crates/textchart`): one binary, no runtime dependencies.
+
+And you do not have to install anything: an agent that reads the [skill](/skills/textchart/) can draw these itself. The CLI is for the other half of the job — the same chart every time, and numbers that come from a pipeline.
 
 ## The docs

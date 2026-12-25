@@ -15,18 +15,45 @@ backend and shared with the README, so neither can drift.
 
 ```console
 $ cargo install textchart
-$ textchart bar demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
 ```
 
 One binary, no runtime dependencies.
 
-## How the command is laid out
+## Two ways to call it
 
-The way git, docker and go do it: **subcommand → flags → file**.
+**A document** — its `type` says which shape to draw:
 
 ```console
-$ textchart bar --mode emoji demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
+$ textchart apply --type bar demos/gonet-code-stats.json   # another shape
 ```
+
+**Flags** — the data on the command line, no file. This is the path a script
+takes: no temporary document, nothing to clean up.
+
+```console
+$ textchart bar --item dev=10192 --item test=12841
+```
+
+Every form has its own data flags, because every form has its own shape:
+
+| form | data flags |
+|---|---|
+| `bar` `stacked` `diverging` `funnel` | `--item LABEL=VALUE` |
+| `pictogram` | `--item LABEL=VALUE` `--unit N` |
+| `bullet` | `--item LABEL=VALUE,TARGET` |
+| `sparkline` `line` | `--series NAME=V1,V2,…` `--label NAME` |
+| `dot` | `--point X,Y` |
+| `heatmap` | `--row LABEL=V1,V2,…` `--levels N` |
+| `matrix` | `--col NAME` `--row LABEL=STATE,STATE,…` |
+| `gantt` | `--task LABEL=START,LEN` `--scale NAME` |
+| `boxplot` | `--row LABEL=MIN,Q1,MED,Q3,MAX` |
+| `quadrant` | `--item NAME=X,Y,VALUE` `--group NAME` |
+
+**And you do not need the CLI at all**: an agent that reads these rules can
+draw the chart itself. The CLI is for the same chart every time, and for
+numbers that come from a pipeline.
 
 ## The fourteen forms
 
@@ -45,14 +72,15 @@ Every block is the output this binary produced; the command and the output match
 | `--mini` | the shape only: no value columns, no legend |
 | `--with-source` | the chart together with the document it came from |
 | `--no-legend` | leave the legend out |
+| `--title TEXT` | the caption |
+| `--max N` | the upper bound of the value axis |
 
 ```console
-$ textchart bar --mode emoji   demos/gonet-code-stats.json  # emoji glyphs
-$ textchart bar --cell        demos/gonet-code-stats.json  # the bar alone
-$ textchart bar --mini        demos/gonet-code-stats.json  # the shape alone
-$ textchart bar --with-source demos/gonet-code-stats.json  # the chart and the data
-$ textchart line --width 60 --height 10 demos/tun-latency.json
-$ textchart render demos/gonet-code-stats.json             # the shape in the document
+$ textchart apply --mode emoji   demos/gonet-code-stats.json  # emoji glyphs
+$ textchart apply --cell        demos/gonet-code-stats.json  # the bar alone
+$ textchart apply --mini        demos/gonet-code-stats.json  # the shape alone
+$ textchart apply --with-source demos/gonet-code-stats.json  # the chart and the data
+$ textchart line --series "tun=4.1,4.6,5.0,4.2" --width 60 --height 10
 $ textchart validate demos/gonet-code-stats.json
 $ textchart kinds
 ```

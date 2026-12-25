@@ -54,7 +54,7 @@ That is the one place a character chart belongs.
 So textchart and draw are **not either/or**: one data document, two exits. Characters in the terminal, SVG in the release notes, and the numbers agree because they read the same document.
 
 ```console
-$ textchart render demos/gonet-code-stats.json
+$ textchart apply demos/gonet-code-stats.json
 开发 ███████████████████░░░░░     10,192   42.9%
 测试 ████████████████████████     12,841   54.1%
 构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%

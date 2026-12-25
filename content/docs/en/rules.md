@@ -1,5 +1,6 @@
 ---
 title: "Draw it so nobody reads it wrong"
+nav: "Traps"
 desc: "Twelve traps that have bitten this project — width, colour, connecting lines, counting rules, dates, and the hand-rolled line chart — each with the fix, so the reader gets the number instead of a wrong conclusion."
 group: how
 order: 4

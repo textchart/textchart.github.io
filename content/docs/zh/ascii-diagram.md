@@ -1,5 +1,6 @@
 ---
 title: "用 ASCII 画结构图：GitHub 上不靠渲染器也能画架构"
+nav: "结构图"
 desc: "第三篇：ASCII 结构图的字符速查与显示宽度、spinip 的动词×模块可达性矩阵、十二种形态的画法与坑、放进 GitHub 的规矩，以及跟 mermaid 的分工。"
 group: how
 order: 3

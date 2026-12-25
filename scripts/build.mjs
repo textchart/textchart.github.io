@@ -283,6 +283,7 @@ function loadDocs(lang) {
         file,
         mtime: statSync(file).mtime,
         title: data.title || site.name,
+        nav: data.nav || '',
         desc: data.desc || '',
         date: isoDate(data.date),
         group: data.group || 'guide',
@@ -601,22 +602,10 @@ function sidebarHtml(lang, currentStem, currentPath) {
     n.push(`    <button class="item group" data-group="${g.id}" aria-expanded="true">${CHEV}<span>${esc(g[lang])}</span></button>`);
     for (const p of items) {
       const cur = p.stem === currentStem;
-      n.push(`    <a class="item lvl2${cur ? ' current' : ''}" href="${dir}/docs/${p.stem}/">${esc(p.title)}</a>`);
+      n.push(`    <a class="item lvl2${cur ? ' current' : ''}" href="${dir}/docs/${p.stem}/">${esc(p.nav || p.title)}</a>`);
     }
   }
   n.push(`    <div class="sep"></div>`);
-  if (SKILLS_OK) {
-    n.push(`    <button class="item group" data-group="skills" aria-expanded="true">${CHEV}<span>${esc(lang === 'zh' ? 'Skills（英文）' : 'Skills')}</span></button>`);
-    for (const s of skills) {
-      const cur = currentPath === `/skills/${s.slug}/` || currentPath.startsWith(`/skills/${s.slug}/`);
-      n.push(`    <a class="item lvl2${cur ? ' current' : ''}" href="/skills/${s.slug}/">${esc(s.name || s.title)}</a>`);
-      for (const d of s.docs) {
-        const dcur = currentPath === `/skills/${s.slug}/${d.url}/`;
-        n.push(`    <a class="item lvl3${dcur ? ' current' : ''}" href="/skills/${s.slug}/${d.url}/">${esc(d.title)}</a>`);
-      }
-    }
-    n.push(`    <div class="sep"></div>`);
-  }
   n.push(`    <p class="grouplabel">${esc(lang === 'zh' ? '项目' : 'Project')}</p>`);
   for (const l of site.project[lang]) {
     n.push(`    <a class="item lvl1 ext" href="${l.href}">${esc(l.label)}</a>`);
@@ -785,12 +774,12 @@ function docPage(lang, p) {
   nav.push(`  <a class="back" href="${L.dir}/docs/">${lang === 'zh' ? '← 返回文档' : '← Back to the docs'}</a>`);
   if (prev) {
     nav.push(
-      `  <a href="${L.dir}/docs/${prev.stem}/"><span class="k">${lang === 'zh' ? '上一篇' : 'Previous'}</span>${esc(prev.title)}</a>`,
+      `  <a href="${L.dir}/docs/${prev.stem}/"><span class="k">${lang === 'zh' ? '上一篇' : 'Previous'}</span>${esc(prev.nav || prev.title)}</a>`,
     );
   }
   if (next) {
     nav.push(
-      `  <a href="${L.dir}/docs/${next.stem}/"><span class="k">${lang === 'zh' ? '下一篇' : 'Next'}</span>${esc(next.title)}</a>`,
+      `  <a href="${L.dir}/docs/${next.stem}/"><span class="k">${lang === 'zh' ? '下一篇' : 'Next'}</span>${esc(next.nav || next.title)}</a>`,
     );
   }
 

@@ -1,5 +1,6 @@
 ---
 title: "One dataset, four places: the terminal, release notes, an issue, a README"
+nav: "Where a chart goes"
 desc: "Real code statistics from a Go project, placed in four places — the terminal and CI output, the release notes, an issue and a README — with characters, emoji or SVG in each."
 group: practice
 order: 5

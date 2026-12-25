@@ -1,5 +1,6 @@
 ---
 title: "release notes、issue、README：图分别该放哪"
+nav: "图放哪"
 desc: "同一份 Go 项目的真实代码统计，在终端与 CI 输出、release notes、issue、README 四个去处分别怎么放——每处该用字符、emoji 还是 SVG。"
 group: practice
 order: 5

@@ -1,5 +1,6 @@
 ---
 title: "Where a character chart stops working"
+nav: "Limits"
 desc: "The three hard limits of a character chart: it is lossy, it has no scale, and its drawn area is a fixed 24 cells. Where it is the only option, when to use SVG instead, and why the answer comes back to draw."
 group: limits
 order: 6

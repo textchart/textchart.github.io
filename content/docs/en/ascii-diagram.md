@@ -1,5 +1,6 @@
 ---
 title: "Structure in characters: trees, matrices and boxes"
+nav: "Structure diagrams"
 desc: "Third: ASCII structure diagrams for GitHub — a character reference, a directory tree, a verb × module reachability matrix and a dependency box diagram, with the width rules and the split with mermaid."
 group: how
 order: 3

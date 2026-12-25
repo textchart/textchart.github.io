@@ -1,5 +1,6 @@
 ---
 title: "Everything textchart can do"
+nav: "Everything it can draw"
 desc: "Fourteen forms, nine flags, four output conventions, and the exact errors the backend returns — with the real output of every form."
 group: how
 order: 5

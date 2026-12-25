@@ -1,5 +1,6 @@
 ---
 title: "Thirteen of the fourteen forms, drawn with emoji"
+nav: "Emoji charts"
 desc: "Second: the emoji version of thirteen of the fourteen forms — the line chart is the one that has none, because a line is carried by height and box drawing. What emoji costs: one glyph is two cells, the shape comes last, colour is never the only encoding."
 group: how
 order: 2

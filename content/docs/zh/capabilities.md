@@ -1,5 +1,6 @@
 ---
 title: "textchart 能做的全部"
+nav: "能力清单"
 desc: "十四种形式、九个公共参数、四条输出约定，以及后端拒绝什么——每一条都对着真实输出。"
 group: how
 order: 5

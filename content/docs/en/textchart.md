@@ -1,5 +1,6 @@
 ---
 title: "Fourteen forms, picked by the shape of your data"
+nav: "Character charts"
 desc: "Drawing with characters. Fourteen forms — a ranking, a composition, a trend, a relation, a spread, a plan, a target — each with the smallest example, the rules the backend obeys, and when not to use it."
 group: how
 order: 1

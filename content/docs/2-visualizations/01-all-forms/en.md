@@ -1,7 +1,7 @@
 ---
-title: "Fourteen forms, picked by the shape of your data"
-nav: "Character charts"
-desc: "Drawing with characters. Fourteen forms — a ranking, a composition, a trend, a relation, a spread, a plan, a target — each with the smallest example, the rules the backend obeys, and when not to use it."
+title: "Fourteen forms, and the shape each one fits"
+nav: "All forms"
+desc: "Pick a chart by the shape of your data. Fourteen forms — a ranking, a composition, a trend, a relation, a spread, a plan, a target — each with the real output of the binary, the rules the backend obeys, and the case where you should not use it."
 group: how
 order: 1
 ---
@@ -10,19 +10,17 @@ order: 1
 读者画像：初级=手里有一组数，想知道能画成什么样；高级=要给 agent 选形式。
 价值：按"手里是什么数据"选，不用背 API。
 目标：读者下次拿到数据能立刻挑出一种形式。
--->
 
-<!--
 This is the first article: textchart — drawing with characters.
 The same forms in emoji are in the second: emojichart. ASCII structure
 diagrams have their own: ascii-diagram.
 -->
 
-You have a set of numbers. Before you go looking for a charting library, **ask what the numbers are**: a few amounts to rank? One whole made of parts? A series over time?
+Pick the wrong shape and the chart stops carrying the point. Pick by the shape of the data — a few numbers to rank, one whole made of parts, a series over time — and the reader gets it in one glance. Below are the fourteen forms the backend draws: for each one, the data it takes, the output it really prints, and the case where you should not use it.
 
-Fourteen forms, grouped by the shape of the data. Every block below is the character backend's own output, not a hand-placed sample — the site build re-runs the backend and compares snapshots, so the chart on the page is what the binary draws today.
+Every block of output on this page came out of the binary. The site build re-runs the backend and diffs the result against a snapshot, so what you see is what `textchart` draws today.
 
-> The same forms drawn **with emoji** are in the second article: [emojichart](/docs/emojichart/). ASCII structure diagrams have their own: [ascii-diagram](/docs/ascii-diagram/). The complete list of what this can draw is in [capabilities](/docs/capabilities/).
+> The same forms drawn **with emoji** are in the second article: [the emoji version](/docs/visualizations/emoji/). ASCII structure diagrams have their own: [structure](/docs/visualizations/structure/). The complete list of what this can draw is in [what you get](/docs/overview/what-you-get/).
 
 <div class="gallery">
   <a class="gallery-cell" href="#a-few-numbers-ranked">
@@ -83,7 +81,7 @@ Fourteen forms, grouped by the shape of the data. Every block below is the chara
   </a>
 </div>
 
-## Fourteen forms, one command each
+## Two ways in: a document, or flags
 
 **The document says what to draw; the flags say how to hand it over.** The CLI has two paths and one renderer behind them.
 
@@ -127,7 +125,7 @@ Nine options are shared by every form:
 | option | what it does |
 |---|---|
 | `--mode block\|emoji` | block glyphs (safe in code blocks) or emoji (for table cells) |
-| `--width N` | width of the drawn area, in cells (24 by default) |
+| `--width N` | width of the drawn area, in cells (24 by default, 40 for a line chart) |
 | `--height N` | height of a line chart, in rows |
 | `--title TEXT` | the caption |
 | `--max N` | the upper bound of the value axis |
@@ -136,7 +134,7 @@ Nine options are shared by every form:
 | `--with-source` | append the document, so the data is never lost |
 | `--no-legend` | leave the legend out |
 
-`apply` takes the same list except `--max` — the axis bound is the document's `max` field there — and adds `--type FORM`. Two more commands sit alongside them: `textchart validate <file>` checks a document without drawing it, and `textchart kinds` prints the fourteen names.
+`apply` takes the same list and adds `--type FORM`, which belongs to it alone — a form subcommand refuses it. `--max` works on both paths; on `apply` it overrides the document's own `max` field. Two more commands sit alongside them: `textchart validate <file>` checks a document without drawing it, and `textchart kinds` prints the fourteen names.
 
 The CLI is optional. An agent that has read the rules can draw most of these by itself, because the output is text. What the CLI adds is narrower and worth having: the same chart every time, with numbers straight from a pipeline (a CI job, a release script, a cron job) instead of retyped into a prompt, and one document that several backends read — characters here, SVG through draw.
 
@@ -145,6 +143,8 @@ The CLI is optional. An agent that has read the rules can draw most of these by 
 ---
 
 ## A few numbers, ranked
+
+**The data**: a handful of amounts, each with a name. Nothing else — no time, no parts, no target.
 
 {{fig:gonet-code-stats}}
 
@@ -156,9 +156,9 @@ dev  ███████████████████░░░░░   
 test ████████████████████████     12,841   55.8%
 ```
 
-**Use it for**: ranking, shares, who is bigger than whom.
+**What it draws**: one bar per row, longest at the top, all measured against the same bound.
 
-**Rules**: a bar carries no scale, so **the value follows it** — the output prints the exact value and, once there is more than one row, the share of the total. A share too small to see still gets a cell: a non-zero value is clamped to at least one cell, or the reader takes it for zero. The document can set `"basis": "total"`, which scales the bars against the sum instead of against the largest value, so a bar is the share of the whole.
+**Rules**: a bar carries no scale, so **the value follows it** — the output prints the exact value and its share of the total. A share too small to see still gets a cell: a non-zero value is clamped to at least one cell, or the reader takes it for zero. The document can set `"basis": "total"`, which scales the bars against the sum instead of against the largest value, so a bar is the share of the whole.
 
 **Do not use when**: the reader needs a scale or interaction, or there are more than a dozen rows.
 
@@ -172,6 +172,8 @@ test ████████████████████████   
 
 ## One whole made of parts
 
+**The data**: one total, split into pieces that add up to it. The parts are peers, not a ranking.
+
 {{fig:gonet-share}}
 
 Data: {{datalink:gonet-share}}
@@ -182,7 +184,7 @@ $ textchart stacked --item dev=10192 --item test=12841 --item build=697
 legend: █ dev 42.9% 10,192 · ▓ test 54.1% 12,841 · ▒ build 2.9% 697
 ```
 
-**Use it for**: composition — "what are all these things in proportion".
+**What it draws**: one row of glyphs, one glyph per segment, in the order given.
 
 **Rules**: one glyph per segment, and **the legend must name every segment** — the segments sit in order and carry no label of their own, so without the legend nobody knows which is which. The legend gives each segment its share and its absolute value.
 
@@ -198,6 +200,8 @@ legend: █ dev 42.9% 10,192 · ▓ test 54.1% 12,841 · ▒ build 2.9% 697
 
 ## A series over time
 
+**The data**: one value per point, in order. The order is the message.
+
 {{fig:build-times}}
 
 Data: {{datalink:build-times}}
@@ -207,7 +211,7 @@ $ textchart sparkline --series "join=4.1,4.6,5.2,4.7,5.9,5.1,6.4,5.8"
 join ▁▃▄▃▆▄█▆        5.8  [4.1 – 6.4]
 ```
 
-**Use it for**: trends. `▁▂▃▄▅▆▇█` is eight levels of height, one glyph per point.
+**What it draws**: one glyph per point, `▁▂▃▄▅▆▇█` — eight levels of height.
 
 **Why it is worth a row of its own**: a trend would otherwise take a whole chart; a sparkline turns it into **one column of a table** — one row per object, one column per trend, so a reader compares eight lines side by side instead of flipping between eight charts.
 
@@ -225,15 +229,27 @@ join ▁▃▄▃▆▄█▆        5.8  [4.1 – 6.4]
 
 ## How two measures relate
 
+**The data**: pairs. Two numbers per row, no order between the rows.
+
 {{fig:scatter}}
 
 Data: {{datalink:scatter}}
 
 ```console
 $ textchart dot --point 1,12 --point 4,55 --point 6,78
+      78│                       ●
+        │                        
+        │              ●         
+        │                        
+        │                        
+        │                        
+        │                        
+      12│●                       
+        └────────────────────────
+         1           6
 ```
 
-**Use it for**: scatter — whether two quantities have anything to do with each other. The points are `●`, and nothing joins them.
+**What it draws**: one `●` per pair, on two axes, and nothing joins them.
 
 **Rules**: **discrete data is not connected**. Drawing a line between points says something the data does not say (a slope is information). And once the lines are gone, the few verticals still look like data — so keep the axis line thin.
 
@@ -249,6 +265,8 @@ $ textchart dot --point 1,12 --point 4,55 --point 6,78
 
 ## A two-dimensional spread
 
+**The data**: a grid. Rows, columns, and a number in each cell.
+
 {{fig:commit-hours}}
 
 Data: {{datalink:commit-hours}}
@@ -259,7 +277,7 @@ $ textchart heatmap --row "12-17=0,0,1,2" --levels 4
 legend: · 0 · ░ 1 · ▒ 2 · ▓ 3 · █ 4
 ```
 
-**Use it for**: time against time, or object against dimension. The value in a cell is a **level** (0 to `levels`), not a raw count.
+**What it draws**: one glyph per cell, standing for a **level** (0 to `levels`), not for a raw count.
 
 **Rules**:
 
@@ -272,6 +290,7 @@ legend: · 0 · ░ 1 · ▒ 2 · ▓ 3 · █ 4
 
 ```console
 $ textchart heatmap --row "12-17=0,1" --levels 5
+heatmap levels must be 1..=4 — the glyph set has four shades, and two levels sharing a glyph is a lie
 ```
 
 **Do not use when**: you really need 24 cells or more (use SVG), or the reader wants exact values (a heatmap cannot give them).
@@ -286,6 +305,8 @@ $ textchart heatmap --row "12-17=0,1" --levels 5
 
 ## A count
 
+**The data**: how many of something. The unit is what one glyph is worth.
+
 {{fig:release-cadence}}
 
 Data: {{datalink:release-cadence}}
@@ -297,7 +318,7 @@ tue ████         41
 legend: 1 █ = 10
 ```
 
-**Use it for**: quantities. One glyph per fixed amount.
+**What it draws**: one glyph per fixed amount, with the count printed at the end of the row.
 
 **Rules**: **the legend is mandatory**, otherwise the reader cannot tell what a glyph is worth — it reads `legend: 1 █ = 10`. The unit is a round number near `max / 8`, so the longest row lands on about eight glyphs unless `--unit` says otherwise, and a row is capped at 24 glyphs. A value below half a unit rounds down to no glyph at all, which is why the exact count sits at the end of the row.
 
@@ -313,6 +334,8 @@ legend: 1 █ = 10
 
 ## Who supports what
 
+**The data**: rows of things, columns of contexts, and a state per cell.
+
 {{fig:platform-matrix}}
 
 Data: {{datalink:platform-matrix}}
@@ -324,7 +347,7 @@ stats      ✓      ▲
 legend: ✓ ok · ▲ warn · ✗ no
 ```
 
-**Use it for**: support matrices, compatibility tables — things that should be tables in the first place.
+**What it draws**: one state glyph per cell, with the column names across the top.
 
 **Rules**: the states are `✓ ok · ▲ warn · ✗ no`, and the legend prints all three — **colour is never the only encoding**, so the symbol carries the state and the colour only repeats it. A row must carry exactly as many states as there are columns; the backend refuses a mismatch rather than padding it.
 
@@ -340,6 +363,8 @@ legend: ✓ ok · ▲ warn · ✗ no
 
 ## A plan
 
+**The data**: tasks, where each one starts, and how long it runs.
+
 {{fig:roadmap}}
 
 Data: {{datalink:roadmap}}
@@ -351,13 +376,13 @@ design ███
 dev        ███ ███
 ```
 
-**Use it for**: where tasks sit in time.
+**What it draws**: one row per task, one block per time slot, under a scale header.
 
 **Rules**: the scale header and the bars share one cell width — three cells per scale unit, one space between them — or the ticks drift off; **an entry without a fixed date is not drawn** — drawing an undecided date as a decided one is making things up. Mark such an entry `"tentative": true` in the document, and the backend skips it and says how many it skipped:
 
 ```console
 $ textchart apply demos/roadmap.json
-       W1  W2  W3  W4  
+       W1  W2  W3  W4
 设计   ███
 开发       ███ ███
 回归               ███
@@ -376,6 +401,8 @@ skipped 1 entry without a fixed date
 
 ## A value and a target
 
+**The data**: one value, one target, and a scale they share.
+
 {{fig:gonet-ratio}}
 
 Data: {{datalink:gonet-ratio}}
@@ -385,7 +412,7 @@ $ textchart bullet --item "tests=12841,10192"
 tests ██████████████████▏█████   12,841  target 10,192  max 12,841
 ```
 
-**Use it for**: how a value stands against a target. Less noise than a progress bar plus a goal line.
+**What it draws**: one bar for the value, a vertical marker for the target.
 
 **Rules**: the target is a **marker** (`▏`), not a second bar; the target, the value and the maximum all get numbers. The maximum is the larger of the two unless the document sets `max`.
 
@@ -401,6 +428,8 @@ tests ██████████████████▏█████  
 
 ## Change with a sign
 
+**The data**: changes against a baseline. Some up, some down.
+
 {{fig:latency-sla}}
 
 Data: {{datalink:latency-sla}}
@@ -411,7 +440,7 @@ tls ◀███████████│                  -84
 tcp             │███░░░░░░░░░       23
 ```
 
-**Use it for**: a change against a baseline, up or down.
+**What it draws**: bars growing away from a zero line in the middle, in both directions.
 
 **Rules**: the zero line sits in the middle, and **both bars grow away from it** — a negative bar ends at the line and carries a `◀`; one pinned to the left edge reads as a smaller change than it is. The two directions are drawn differently, not only coloured differently.
 
@@ -427,6 +456,8 @@ tcp             │███░░░░░░░░░       23
 
 ## A series of stages
 
+**The data**: counts at each step of one pipeline, each step a subset of the one before.
+
 {{fig:funnel}}
 
 Data: {{datalink:funnel}}
@@ -437,7 +468,7 @@ visit    ███████████████████████�
 download ████████     32%
 ```
 
-**Use it for**: how much is left at each step.
+**What it draws**: one bar per stage, shrinking down the list, with a percentage beside it.
 
 **Rules**: the percentage is **against the first step**, not against the previous one — readers assume the latter, so either say which it is or give absolute values only.
 
@@ -453,6 +484,8 @@ download ████████     32%
 
 ## The spread of one measure
 
+**The data**: five numbers per row — min, q1, median, q3, max — or a sample the backend can reduce to them.
+
 {{fig:response-times}}
 
 Data: {{datalink:response-times}}
@@ -462,7 +495,7 @@ $ textchart boxplot --row "/api=12,34,58,91,210"
 /api ├──██▮████─────────────┤  min 12  q1 34  med 58  q3 91  max 210
 ```
 
-**Use it for**: median, quartiles, extremes.
+**What it draws**: a box with a median mark inside it and whiskers to both ends.
 
 **Rules**: min / q1 / med / q3 / max all get numbers — the box itself is only a shape.
 
@@ -478,21 +511,33 @@ $ textchart boxplot --row "/api=12,34,58,91,210"
 
 ## Two measures, one position
 
+**The data**: a name, a position on each of two scales, and a size.
+
 {{fig:quadrant}}
 
 Data: {{datalink:quadrant}}
 
 ```console
 $ textchart quadrant --item "heatmap=0.18,0.82,90"
+   heatmap
+┌──────────────────────────────┐
+│              │               │
+│      ▓●      │               │
+│              │               │
+│              │               │
+│──────────────┼ ──────────────│
+│              │               │
+│              │               │
+│              │               │
+│              │               │
+└──────────────────────────────┘
 ```
 
-**Use it for**: two measures deciding a position — value × cost, impact × difficulty, frequency × price. `x` runs from 0 at the left edge to 1 at the right, `y` from 0 at the bottom to 1 at the top, and the grid is 15 columns by 9 rows unless the document sets `width` and `height`.
+**What it draws**: a grid with two crossing axes and one mark per item. `x` runs from 0 at the left edge to 1 at the right, `y` from 0 at the bottom to 1 at the top, and the grid is 15 columns by 9 rows unless the document sets `width` and `height`.
 
 **The symbol and the colour block say different things**: the symbol marks "there is something here", the colour block says how big it is (the larger the value, the heavier the block).
 
-**The labels are in two layers**: the upper half above the chart, the lower half below it.
-
-Two layers, not four sides — a label beside the chart has to be padded to the widest label on that side, and wide characters (Chinese) make that padding wrong. Both layers start at the same edge, so there is nothing to misalign.
+**The labels are in two layers**: the upper half above the chart, the lower half below it. Two layers, not four sides — a label beside the chart has to be padded to the widest label on that side, and wide characters (Chinese) make that padding wrong. Both layers start at the same edge, so there is nothing to misalign.
 
 **Each label sits where its item is**, and moves to the next line when two of them would collide.
 
@@ -559,10 +604,33 @@ $ textchart apply demos/tun-latency.json
    $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
    🟦🟦🟦🟦🟦🟦⬜⬜
    🟦🟦🟦🟦🟦🟦🟦🟦
-   🟦⬜⬜⬜⬜⬜⬜⬜⬜
-   
-```
+   🟦⬜⬜⬜⬜⬜⬜⬜
+   ```
 
-2. **Need interaction or a scale: use SVG.** draw reads the same document; the two are not either/or — one data, two exits. The boundary is spelled out in [limits](/docs/limits/).
+2. **Need interaction or a scale: use SVG.** draw reads the same document; the two are not either/or — one data, two exits. The boundary is spelled out in [when to use SVG](/docs/limits/when-to-use-svg/).
 
 Draw the same fact once. A bar in a table and an SVG chart saying the same thing read as two different facts, and the reader starts looking for the discrepancy.
+
+---
+
+## Frequently asked
+
+### I just have a list of numbers. Which form do I reach for?
+
+Start from what the numbers *are*: several amounts to compare → `bar`; one total split into parts → `stacked`; values over time → `sparkline`, or `line` when the trend deserves a full chart. A pair of measures → `dot`. If you are still unsure, the [overview page](/docs/overview/pick-the-form/) has the same table in short form.
+
+### Why does every bar print the number next to it?
+
+Because a bar has no scale. The glyph says "more than the row below", the number says "how much", and only the second one is exact. Drop it and the reader is back to guessing — which is also why the rules say the number has to travel with the picture.
+
+### Can one chart show both the ranking and the trend?
+
+Not one glyph row, no. A bar ranks; a sparkline trends. But they share a table: one row per object, a bar column and a sparkline column, and the reader sees both at once. That is the shape most dashboards should have.
+
+### The line chart does not look like my data. Why?
+
+Two likely reasons: the y-axis numbers are coordinates rather than your values (the exact numbers come from `--with-source` or the source document), or the line is drawing a slope the data does not support. A line is a claim — if the points are discrete, use `dot` instead.
+
+### Do I need the CLI, or can an agent draw these by itself?
+
+An agent that knows the rules can draw any of these by hand; the output is plain text. The CLI earns its place when the chart has to be the same every time, when the numbers come from a pipeline rather than from a prompt, or when one document should feed several backends. And when a shape does not fit, the backend says so rather than guessing: a heatmap above four levels is refused, a matrix row whose states do not match the columns is refused, and a gantt entry without a fixed date is skipped with a count of how many were skipped.

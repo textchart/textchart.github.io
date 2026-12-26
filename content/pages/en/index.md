@@ -36,59 +36,59 @@ The CLI is optional. Most of the time an agent that reads the [skill](/skills/te
 <p class="fig-note">No images, no SVG, no renderer — every line is text. Open one for the rules it has to follow.</p>
 
 <div class="gallery">
-  <a class="gallery-cell" href="/docs/textchart/#a-few-numbers-ranked">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-few-numbers-ranked">
     <p class="fig-label">Bar <span class="k">bar</span></p>
     {{chart:gonet-code-stats::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#one-whole-made-of-parts">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#one-whole-made-of-parts">
     <p class="fig-label">Stacked bar <span class="k">stacked</span></p>
     {{chart:gonet-share::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#a-series-over-time">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-series-over-time">
     <p class="fig-label">Sparkline <span class="k">sparkline</span></p>
     {{chart:build-times::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#how-two-measures-relate">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#how-two-measures-relate">
     <p class="fig-label">Dot plot <span class="k">dot</span></p>
     {{chart:scatter::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#a-two-dimensional-spread">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-two-dimensional-spread">
     <p class="fig-label">Heatmap <span class="k">heatmap</span></p>
     {{chart:commit-hours::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#a-count">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-count">
     <p class="fig-label">Pictogram <span class="k">pictogram</span></p>
     {{chart:release-cadence::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#who-supports-what">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#who-supports-what">
     <p class="fig-label">State matrix <span class="k">matrix</span></p>
     {{chart:platform-matrix::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#a-plan">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-plan">
     <p class="fig-label">Text gantt <span class="k">gantt</span></p>
     {{chart:roadmap::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#a-value-and-a-target">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-value-and-a-target">
     <p class="fig-label">Bullet graph <span class="k">bullet</span></p>
     {{chart:gonet-ratio::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#change-with-a-sign">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#change-with-a-sign">
     <p class="fig-label">Diverging bar <span class="k">diverging</span></p>
     {{chart:latency-sla::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#a-series-of-stages">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-series-of-stages">
     <p class="fig-label">Funnel <span class="k">funnel</span></p>
     {{chart:funnel::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#the-spread-of-one-measure">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#the-spread-of-one-measure">
     <p class="fig-label">Box plot <span class="k">boxplot</span></p>
     {{chart:response-times::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#lines-textchart-draws-them-itself">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#lines-textchart-draws-them-itself">
     <p class="fig-label">Line <span class="k">line</span></p>
     {{chart:tun-latency::mini}}
   </a>
-  <a class="gallery-cell" href="/docs/textchart/#two-measures-one-position">
+  <a class="gallery-cell" href="/docs/visualizations/all-forms/#two-measures-one-position">
     <p class="fig-label">Quadrant <span class="k">quadrant</span></p>
     {{chart:quadrant::mini}}
   </a>
@@ -104,13 +104,36 @@ The CLI is optional. Most of the time an agent that reads the [skill](/skills/te
 
 ## Read on
 
-- **[Everything textchart can do](/docs/capabilities/)** — fourteen forms, nine flags, the output conventions, what it refuses: on one page
-- **[What your numbers can look like in characters](/docs/textchart/)** — first: fourteen forms, picked by the shape of your data
-- **[The same forms, drawn with emoji](/docs/emojichart/)** — second: thirteen of the fourteen in emoji, and what emoji costs
-- **[Drawing structure in ASCII](/docs/ascii-diagram/)** — third: architecture diagrams, trees and matrices in box-drawing characters
-- **[Draw it so nobody reads it wrong](/docs/rules/)** — twelve traps that have bitten this project, and the fix for each
-- **[release notes, issues, READMEs: where the chart goes](/docs/practice/)** — one dataset, four places
-- **[When characters are not enough](/docs/limits/)** — where it stops working, and what to use there instead
+**What you get**
+
+- **[SVG cannot reach your terminal; characters can](/docs/overview/what-you-get/)** — the chart that survives where an SVG never arrives
+- **[Pick the form by the shape of your data](/docs/overview/pick-the-form/)** — which of the fourteen fits the numbers you have
+- **[Your first character chart in three minutes](/docs/overview/first-chart/)** — install, one document, one command
+
+**The forms**
+
+- **[Fourteen forms, and the shape each one fits](/docs/visualizations/all-forms/)** — every form, what it draws, when not to use it
+- **[The same charts in emoji, and what emoji costs](/docs/visualizations/emoji/)** — thirteen emoji versions and their three costs
+- **[Draw who connects to whom, in box-drawing characters](/docs/visualizations/structure/)** — trees, matrices and boxes without a renderer
+
+**Putting them to work**
+
+- **[One dataset, four places](/docs/practice/where-charts-go/)** — the terminal, the release notes, an issue, a README
+- **[A chart inside a table cell](/docs/practice/in-a-table/)** — the shape in the cell, the numbers in their own columns
+- **[The same chart every time, from a script](/docs/practice/pipeline/)** — when the numbers come from a pipeline, not a prompt
+
+**Where characters stop**
+
+- **[Three reasons a character chart is the wrong answer](/docs/limits/when-to-use-svg/)** — lossy, no scale, no room for twenty values
+- **[One document, two backends](/docs/limits/draw-or-textchart/)** — the same spec renders as characters and as SVG
+- **[Too many values, not enough room](/docs/limits/scale-and-precision/)** — what fits in 24 cells, and what to do when it does not
+
+**Traps to avoid**
+
+- **[Twelve traps that make readers misread](/docs/rules/traps/)** — the traps we walked into, and the fix for each
+- **[Width decides everything](/docs/rules/width-and-glyphs/)** — emoji is two cells, Chinese is two cells, and what fits in a code block
+- **[The number must travel with the picture](/docs/rules/numbers-and-legends/)** — values, shares, legends and counting rules
+
 - **[The skill](/skills/textchart/)** — the same rules packaged for agents: one skill, named after the project, mirrored from the repository
 
 ## Use it now

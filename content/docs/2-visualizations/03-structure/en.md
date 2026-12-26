@@ -1,7 +1,7 @@
 ---
-title: "Structure in characters: trees, matrices and boxes"
-nav: "Structure diagrams"
-desc: "Third: ASCII structure diagrams for GitHub — a character reference, a directory tree, a verb × module reachability matrix and a dependency box diagram, with the width rules and the split with mermaid."
+title: "Draw who connects to whom, in box-drawing characters"
+nav: "Structure"
+desc: "ASCII structure diagrams for GitHub — a character reference, a directory tree, a verb × module reachability matrix and a dependency box diagram, with the width rules and the split with mermaid."
 group: how
 order: 3
 ---
@@ -11,9 +11,9 @@ Third article: ASCII structure diagrams (architecture / trees / matrices).
 First is characters for data (textchart), second is emoji (emojichart).
 -->
 
-A data chart answers "how much": it is a shape plus the numbers behind it, and every value has to travel with the shape. A structure chart answers "**who connects to whom**": it needs only shape and hierarchy. The two do not share a character set.
+A data chart answers "how much": a shape plus the numbers behind it, and every value has to travel with the shape. A structure chart answers "**who connects to whom**": it needs only shape and hierarchy. The two do not share a character set.
 
-A data chart has to be drawn from its numbers — the backend renders it, the site build re-runs the backend, and CI compares the snapshot. A structure diagram is text: hand-written, pasted into a README, an issue, a release note or a commit message, and it renders wherever a monospace font does.
+The difference is also in who draws them. A data chart is drawn by the backend — the site build re-runs it and CI compares the snapshot, so it cannot drift from the numbers. A structure diagram is text: hand-written, pasted into a README, an issue, a release note or a commit message, and it renders wherever a monospace font does.
 
 ## A character reference
 
@@ -27,7 +27,7 @@ A data chart has to be drawn from its numbers — the backend renders it, the si
 | states | `✓ ▲ ✗` | the ok / warn / no set: `✓ ok · ▲ warn · ✗ no` |
 | levels | `● ○ ·` | main / key / shared in a reachability matrix |
 
-**Width**: every box-drawing character is **one cell wide** (like a Latin letter), so it lines up. Chinese characters are **two cells wide** — a box holding Chinese needs its width counted. The backend measures display width rather than character count, for the charts it draws ([rules](/docs/rules/)).
+**Width**: every box-drawing character is **one cell wide** (like a Latin letter), so it lines up. Chinese characters are **two cells wide** — a box holding Chinese needs its width counted. The backend measures display width rather than character count, for the charts it draws ([the width rules](/docs/rules/width-and-glyphs/)).
 
 ## Three kinds of structure, three ways to draw them
 
@@ -148,11 +148,11 @@ The method and more examples: [code-structure-matrix](https://github.com/edwinjh
 
 - **More than a dozen nodes** — the canvas cannot hold it and the reader cannot finish it. Reduce: split by subsystem (see [code-structure-matrix](https://github.com/edwinjhlee/ai/blob/main/skills/code-structure-matrix/SKILL.md)).
 - **When you need meaning beyond direction** (sequence, state transitions, lifecycle) — use mermaid or SVG.
-- **When the diagram carries numbers** — that is [textchart](/docs/textchart/), not this.
+- **When the diagram carries numbers** — that is [the data charts](/docs/visualizations/all-forms/), not this.
 
 ## The tool (not built yet)
 
-The character backend that draws the data charts is **one Rust binary with no runtime dependencies** — version 0.5.0, published on crates.io, as a NuGet tool package and as a GitHub release. It draws the **fourteen data forms**: `bar`, `stacked`, `sparkline`, `line`, `dot`, `heatmap`, `pictogram`, `matrix`, `gantt`, `bullet`, `diverging`, `funnel`, `boxplot`, `quadrant`. The figures on the data-chart pages are that backend's own output, re-rendered at build time and compared against a snapshot in CI.
+The character backend that draws the data charts is **one Rust binary with no runtime dependencies** — version 0.5.1, published on crates.io, as a NuGet tool package and as a GitHub release. It draws the **fourteen data forms**: `bar`, `stacked`, `sparkline`, `line`, `dot`, `heatmap`, `pictogram`, `matrix`, `gantt`, `bullet`, `diverging`, `funnel`, `boxplot`, `quadrant`. The figures on the data-chart pages are that backend's own output, re-rendered at build time and compared against a snapshot in CI.
 
 Its `matrix` form is a **state grid** — `✓ ok`, `▲ warn`, `✗ no` — not a reachability matrix of modules; the matrix above is a different thing.
 
@@ -163,3 +163,25 @@ draw's structure spec (`n=` nodes, `e=` edges, `b=` boundaries) draws architectu
 ## The one line to remember
 
 **Simple structure in characters, complex structure in mermaid.** The value of an ASCII diagram is not that it looks good — it is that it shows up everywhere: a README, an issue, a commit message, a terminal.
+
+## Frequently asked
+
+### Box-drawing characters or ASCII art like `+-----+`?
+
+Box-drawing characters. `─` and `│` are one cell wide and join cleanly, so the frame closes; `+` and `-` are typography pretending to be a frame, and every joint has to be counted by hand. Keep `+` for prose, use `┌┐└┘` for structure.
+
+### Why no emoji inside a diagram?
+
+Because emoji width is not fixed: the same glyph can take one cell in one terminal and two in another. A frame whose right edge depends on a glyph's width breaks in the second font. Emoji belong in table cells, where the table does the aligning.
+
+### ASCII or mermaid?
+
+Simple structure in ASCII — hierarchies, matrices, a couple of dependencies — because it shows up everywhere, including in a terminal and a commit message. Mermaid for state machines, sequences and anything with real topology, because GitHub renders it. Do not switch a readable ASCII diagram to mermaid only to look more polished: you lose the copy anywhere else.
+
+### How wide should a diagram be?
+
+Under 80 columns. GitHub sets no limit, but a wide code block scrolls sideways and a phone is narrower still. 80 columns also fits a terminal and a diff view without scrolling.
+
+### Why is the matrix a diagram at all — why not just a table?
+
+Both, in that order: the table gives the precision (a reader will quote a specific row), the diagram gives the shape (where the coupling clusters). The table is the words; the diagram is the shape. And the empty cells in the diagram are the point — they show what a verb cannot reach.

@@ -6,21 +6,31 @@
   },
   "site": "https://textchart.github.io",
   "repo": "https://github.com/textchart/textchart",
-  "groups": [
+  "cats": [
     {
-      "id": "how",
-      "en": "How to draw",
-      "zh": "怎么画"
+      "id": "overview",
+      "en": "What you get",
+      "zh": "你能得到什么"
+    },
+    {
+      "id": "visualizations",
+      "en": "The forms",
+      "zh": "这些形式"
     },
     {
       "id": "practice",
-      "en": "In practice",
-      "zh": "实战"
+      "en": "Putting them to work",
+      "zh": "用起来"
     },
     {
       "id": "limits",
-      "en": "Where it ends",
-      "zh": "它的边界"
+      "en": "Where characters stop",
+      "zh": "字符图的边界"
+    },
+    {
+      "id": "rules",
+      "en": "Traps to avoid",
+      "zh": "别踩这些坑"
     }
   ],
   "nav": {

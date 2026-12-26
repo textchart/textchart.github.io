@@ -1,22 +1,22 @@
 ---
-title: "Draw it so nobody reads it wrong"
-nav: "Traps"
-desc: "Twelve traps that have bitten this project — width, colour, connecting lines, counting rules, dates, and the hand-rolled line chart — each with the fix, so the reader gets the number instead of a wrong conclusion."
-group: how
-order: 4
+title: "Twelve traps that make readers misread"
+nav: "The twelve traps"
+desc: "Width, colour, connecting lines, counting rules, dates and hosted links — the twelve ways a character chart turns into a wrong conclusion, each with the cause behind it and the fix."
+group: rules
+order: 1
 ---
 
+A character chart has no scale and no second chance: get one detail wrong and the reader concludes something the data does not say.
 
-
-A character chart carries no scale and no second chance: **get one detail wrong and the reader draws a wrong conclusion.**
-
-All twelve of these have bitten this project. They are here not to look thorough, but so the next chart does not step on them again. Each one comes with the fix.
+All twelve of these have bitten this project. Each one is the trap, the reason it happens, and the fix — so the next chart does not step on them again.
 
 ## 1. Emoji are not the same width in a monospace font
 
 The same 🟦 can be one cell in one terminal and two in another. **A bar aligned with spaces leans as soon as one emoji is wider than the others.**
 
-The character backend plans for two cells per emoji: in emoji mode it draws half as many glyphs for the same area, and it prints the shape **last** — label, number, shape — so a terminal that disagrees about the width cannot shift the columns before it. The same document in both modes:
+The cause is that an emoji's width is a property of the font, not a standard: "one glyph per cell" is a promise the terminal does not keep.
+
+The fix has two halves. The character backend plans for **two cells per emoji**: in emoji mode it draws half as many glyphs for the same area, and it prints the shape **last** — label, number, shape — so a terminal that disagrees about the width cannot shift the columns in front of it. The same document in both modes:
 
 ```text
 开发 ███████████████████░░░░░     10,192   42.9%
@@ -30,7 +30,7 @@ The character backend plans for two cells per emoji: in emoji mode it draws half
 构建        697    2.9% 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜
 ```
 
-So: **put bars in table cells** (the table does the aligning), and **keep code blocks to glyphs that are one cell wide** — the block elements and the eighths (`█▓▒░▉▊▋▌▍▎▏`), the sparkline steps (`▁▂▃▄▅▆▇█`), the heatmap shades (`·░▒▓█`), the `●` of a dot plot, and the box drawing the line chart and the axes use (`─│╭╮╰╯╴╶└`). Each of them takes one cell in a monospace font.
+And the second half is where the shape goes: **put bars in table cells** (the table does the aligning), and **keep code blocks to glyphs that are one cell wide** — the block elements and the eighths (`█▓▒░▉▊▋▌▍▎▏`), the sparkline steps (`▁▂▃▄▅▆▇█`), the heatmap shades (`·░▒▓█`), the `●` of a dot plot, and the box drawing the line chart and the axes use (`─│╭╮╰╯╴╶└`). Each of them takes one cell in a monospace font.
 
 `block` for code blocks. `emoji` for a table cell, and it wants `--cell` — the bar glyphs only, so the label and the numbers get their own table columns:
 
@@ -41,13 +41,13 @@ $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
 🟦⬜⬜⬜⬜⬜⬜⬜
 ```
 
-One row per bar; the table supplies the label and the numbers.
+One row per bar; the table supplies the label and the numbers. The whole width story is in [Width decides everything](/docs/rules/width-and-glyphs/).
 
 ## 2. Chinese characters are twice as wide
 
 In a monospace font a CJK character takes **two cells**. Three of them are as wide as `abc`. **Measuring width in characters gives you a leaning chart, every time.**
 
-The backend measures **display width**, not character count, so Chinese and English labels line up:
+The fix is to measure what the terminal measures: the backend computes **display width**, not character count, so Chinese and English labels line up.
 
 ```text
 开发 ████████████████████████     10,192     50%
@@ -60,20 +60,22 @@ Tree descriptions and Chinese labels in gantt charts have bitten this rule.
 
 A colour-blind reader cannot tell 🟩 from 🟥. Colour is one channel, and when it is the only one, the encoding is unreadable for anyone whose eyes or terminal disagrees with it.
 
-Give every state a **symbol** or a **value**, and let every glyph set carry a legend. The state glyphs carry a symbol as well as a shade:
+So give every state a **symbol** or a **value**, and let every glyph set carry a legend. The state glyphs carry a symbol as well as a shade:
 
 ```text
-   a b
-r1 ✓ ▲
-r2 ✓ ✗
+           linux  darwin windows
+按行统计       ✓       ✓       ✓
+表格嵌条       ✓       ✓       ✗
+热力网格       ✓       ✓       ✗
+文本甘特       ✓       ✓       ▲
 legend: ✓ ok · ▲ warn · ✗ no
 ```
 
 **One colour per chart** — that is what a bar does (one 🟦 for the whole chart). A different colour per row is decoration nobody can decode; readers assume the colour means something. A chart where each segment has its own colour (a stacked bar) must carry a legend saying which segment is which:
 
 ```text
-██████████████▓▓▓▓▓▓▓▓▓▓
-legend: █ dev 60% 60 · ▓ test 40% 40
+██████████▓▓▓▓▓▓▓▓▓▓▓▓▓▒
+legend: █ 开发 42.9% 10,192 · ▓ 测试 54.1% 12,841 · ▒ 构建 2.9% 697
 ```
 
 ## 4. The exact value needs its own column
@@ -86,21 +88,21 @@ So the value and the share travel with the bar, always. And when they cannot tra
 
 ## 5. Discrete data is not connected
 
-Dot plots and rug plots hold discrete data. A line between the points says something the data does not say (a slope is information). And once the lines are gone, the few verticals still look like data — so keep the axis line thin.
+Dot plots and rug plots hold discrete data. A line between the points says something the data does not say — a slope is information.
 
-The dot plot draws one `●` per point and interpolates nothing:
+The dot plot draws one `●` per point and interpolates nothing. And once the lines are gone, the few verticals still look like data — so keep the axis line thin.
 
 ```text
-       7│            ●
-        │
-        │
-        │
-        │                       ●
-        │
-        │
-       2│●
+      88│                       ●
+        │             ●
+        │                  ●
+        │        ●
+        │          ●
+        │   ●                ●
+        │     ●         ●
+      12│●
         └────────────────────────
-         1           3
+         1           10
 ```
 
 ## 6. A heatmap does not get a column per cell
@@ -112,8 +114,8 @@ This one has bitten too: the heatmap turned into a pile of little boxes, and the
 The legend has to name **every glyph that appears** — a cell at level 0 draws the dimmest one, `·`, so the legend carries `· 0` too:
 
 ```text
-12-17 ·░▒▓
-18-24 ░▒▓▓
+12-17 ·░▒
+18-24 ▓▒░
 legend: · 0 · ░ 1 · ▒ 2 · ▓ 3 · █ 4
 ```
 
@@ -121,6 +123,7 @@ The scale has four steps, because the glyph set has four shades; asking for more
 
 ```console
 $ textchart heatmap --row "12-17=0,1" --levels 8
+heatmap levels must be 1..=4 — the glyph set has four shades, and two levels sharing a glyph is a lie
 ```
 
 ## 7. An entry without a fixed date does not go into a gantt
@@ -165,11 +168,18 @@ If a table already carries a bar, do not put a chart of the same thing on the sa
 
 A hand-rolled ASCII line chart comes out uglier than the algorithm, and its numbers are off. Lines have a settled algorithm — [asciigraph](https://github.com/guptarohit/asciigraph) (Go, MIT; the original is the JavaScript `asciichart`) — and that algorithm is implemented in this backend (`textchart line`), with the output matching the original character for character and a test holding it there:
 
+```console
+$ textchart line --series "p95=1.2,4.8,7.3,5.9,8.3,6.1,3.4" --height 6
+```
+
 ```text
- 8.34 ┤                  ╭─────────╮
- 7.16 ┤             ╭────╯         ╰──────────
- 5.98 ┤     ╭───────╯
- 4.80 ┼─────╯
+ 8.30 ┤                        ╭──╮
+ 7.12 ┤          ╭─────╮    ╭──╯  ╰───╮
+ 5.93 ┤       ╭──╯     ╰────╯         ╰──╮
+ 4.75 ┤     ╭─╯                          ╰──╮
+ 3.57 ┤   ╭─╯                               ╰─
+ 2.38 ┤ ╭─╯
+ 1.20 ┼─╯
 ```
 
 **So "do not hand-roll" means: do not invent a line algorithm, use that one** — not "install two libraries".
@@ -181,3 +191,21 @@ A hand-rolled ASCII line chart comes out uglier than the algorithm, and its numb
 Twelve traps, one cause: **a character chart is lossy**. So the only question is: **can the reader get the number they need out of this chart?**
 
 If not, add a number. If you cannot add one, use SVG instead.
+
+## FAQ
+
+### Which of the twelve is most likely to bite me?
+
+The one that changes a conclusion without looking broken: a bar with no numbers beside it (trap 4), or a colour-coded state with no symbol (trap 3). The width traps (1 and 2) get noticed immediately — a leaning bar is obvious and gets fixed.
+
+### Can the tool refuse to draw a bad chart?
+
+Some of them, yes. It refuses an unknown type, a spec version it does not speak, a heatmap with more than four levels, and it skips a gantt entry without a fixed date. But it cannot refuse a counting rule that drifted (trap 8) or a URL that carries your data (trap 10) — those are yours.
+
+### Do I have to follow all twelve before I ship one chart?
+
+You have to follow the ones your chart can violate. A terminal bar with Latin labels needs traps 1, 2 and 4 and nothing else; a status matrix in a release note needs 3 and 11 as well.
+
+### Where does `textchart line` come from?
+
+From [asciigraph](https://github.com/guptarohit/asciigraph) (Go, MIT), which is itself a port of the JavaScript `asciichart`. The algorithm was ported into this backend, the output matches the original character for character, and a test holds it there.

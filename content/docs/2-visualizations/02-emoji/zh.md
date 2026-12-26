@@ -1,7 +1,7 @@
 ---
-title: "十四种里的十三种，用 emoji 画"
+title: "同一批图换成 emoji，代价是什么"
 nav: "emoji 版"
-desc: "第二篇：后端一共画十四种形式，其中十三种有 emoji 版——折线是唯一没有的，它靠高度与框线承载。emoji 的代价：一个字形占两格、图形排在最后、颜色不能是唯一的编码。"
+desc: "十四种形式里的十三种有 emoji 版，折线是唯一没有的。emoji 要付三笔代价：一个字形占两格、颜色不能是唯一的编码、有些形状它根本画不出来。哪些图适合 emoji，哪些还是老老实实用字符。"
 group: how
 order: 2
 ---
@@ -11,9 +11,11 @@ order: 2
 第一篇是字符版（textchart），第三篇是 ASCII 折线（asciigraph）。
 -->
 
-把 🟦🟩🟨 放进表格单元格，颜色自己会说话——这是字符图里最容易出效果的一种画法。
+把 🟦🟩🟨 放进表格单元格，颜色自己会说话。这是字符图里最容易出效果的一种画法。
 
 但 emoji 要付代价，代价还因形式而异。后端一共画十四种形式，其中十三种有 emoji 版；折线是唯一没有的：折线靠高度与框线承载，emoji 两样都没有。下面先列代价，再逐个形式说清楚每种多得到什么、放弃了什么。
+
+> 全部十四种的字符版在第一篇：[十四种形式](/zh/docs/visualizations/all-forms/)。
 
 ## emoji 的三条代价
 
@@ -53,7 +55,6 @@ order: 2
 
 ### 1. 横条
 
-
 {{fig:emoji:repo-langs}}
 {{fig:emoji:gonet-code-stats}}
 
@@ -83,7 +84,6 @@ emoji 模式下图形移到行尾、数值提到行首；字符模式下图形�
 
 ### 2. 堆叠条
 
-
 {{fig:emoji:release-notes}}
 {{fig:emoji:gonet-share}}
 
@@ -101,7 +101,6 @@ legend: 🟦 开发 42.9% 10,192 · 🟩 测试 54.1% 12,841 · 🟨 构建 2.9%
 
 ### 3. 迷你趋势
 
-
 {{fig:emoji:test-duration}}
 {{fig:build-times}}
 
@@ -113,7 +112,6 @@ legend: 🟦 开发 42.9% 10,192 · 🟩 测试 54.1% 12,841 · 🟨 构建 2.9%
 
 ### 4. 点图
 
-
 {{fig:emoji:review-scatter}}
 {{fig:scatter}}
 
@@ -122,7 +120,6 @@ legend: 🟦 开发 42.9% 10,192 · 🟩 测试 54.1% 12,841 · 🟨 构建 2.9%
 **能做的**：点很少的时候（十几个以内），用 🔵/🟢 这种大 emoji 反而醒目——但要接受它变粗。
 
 ### 5. 热力网格
-
 
 {{fig:emoji:ci-duration}}
 {{fig:emoji:commit-hours}}
@@ -133,6 +130,7 @@ legend: 🟦 开发 42.9% 10,192 · 🟩 测试 54.1% 12,841 · 🟨 构建 2.9%
 
 ```console
 $ textchart heatmap --row "12-17=0,1,2" --levels 5
+heatmap levels must be 1..=4 — the glyph set has four shades, and two levels sharing a glyph is a lie
 ```
 
 图例要给出出现的每一个字形，空的那级也得给：零级画 `⬜`，图例里就写着 `⬜ 0`。
@@ -148,7 +146,6 @@ legend: ⬜ 0 · 🟦 1 · 🟩 2 · 🟨 3 · 🟧 4
 **别用**：读者对颜色敏感的时候——彩虹就是代价，emoji 没有单色相的版本。四级以上不是选择，后端直接拒绝。
 
 ### 6. 象形图
-
 
 {{fig:emoji:weekly-commits}}
 {{fig:emoji:release-cadence}}
@@ -171,7 +168,6 @@ legend: 1 🟩 = 10
 
 ### 7. 状态矩阵
 
-
 {{fig:emoji:support-matrix}}
 {{fig:emoji:platform-matrix}}
 
@@ -187,7 +183,6 @@ legend: ✅ ok · ⚠️ warn · ❌ no
 **这是 emoji 最划算的一种**：矩阵、状态表本来就是表格，emoji 正好该待在单元格里。
 
 ### 8. 文本甘特
-
 
 {{fig:emoji:release-plan}}
 {{fig:emoji:roadmap}}
@@ -217,7 +212,6 @@ skipped 1 entry without a fixed date
 
 ### 9. 子弹图
 
-
 {{fig:emoji:coverage-budget}}
 {{fig:emoji:gonet-ratio}}
 
@@ -228,10 +222,12 @@ skipped 1 entry without a fixed date
 ```console
 $ textchart apply demos/coverage-budget.json --mode emoji
 internal/conn          94  target 90  max 100 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦▏⬜
+internal/session       78  target 85  max 100 🟦🟦🟦🟦🟦🟦🟦🟦🟦▏⬜⬜
+internal/tun           61  target 80  max 100 🟦🟦🟦🟦🟦🟦🟦▏⬜⬜⬜⬜
+cmd                    42  target 70  max 100 🟦🟦🟦🟦🟦▏⬜⬜⬜⬜⬜⬜
 ```
 
 ### 10. 发散条
-
 
 {{fig:emoji:pr-diff}}
 {{fig:emoji:latency-sla}}
@@ -250,7 +246,6 @@ http        7 ⬜⬜⬜⬜⬜⬜│🟦⬜⬜⬜⬜⬜
 
 ### 11. 漏斗
 
-
 {{fig:emoji:release-stages}}
 {{fig:emoji:funnel}}
 
@@ -268,13 +263,20 @@ $ textchart apply demos/funnel.json --mode emoji
 
 ### 12. 箱线图
 
-
 {{fig:emoji:bench-latency}}
 {{fig:response-times}}
 
 **emoji 版就是字符版**：后端在两种模式下都画 `├─┤▮`，因为箱线图靠的是**框线字符**，emoji 没有细线——用方块硬凑，画出来也不像箱线图。五个数（min、q1、med、q3、max）与字符版一样原样打印。
 
 **这是 emoji 最该放弃的一种**：老老实实用字符版。
+
+### 13. 四象限
+
+{{fig:emoji:quadrant}}
+
+**代价**：符号与色块各说一件事——符号标出「这里有个东西」，色块说它有多大。色块按值分四档（`🟦🟩🟨🟧`，值越大颜色越重），符号有六种（`●◆▲■★◉`），落在同一格里的两个项目仍然分得开。emoji 模式下每格三格宽——两格给色块，一格给符号，字符版是两格。
+
+**布局**：标签分上下两层——上半在上、下半在下。只分两层是因为标签放侧面要按最宽的标签补空格，中文双宽，一补就歪。
 
 ## 表格里嵌条形：emoji 版的看家本领
 
@@ -287,14 +289,6 @@ $ textchart apply demos/funnel.json --mode emoji
 | 文档 | 980 | 3.0% | {{cell:repo-langs::4}} |
 
 **格子只放图形，数字在自己的列里**——对齐是表格的事，emoji 不用管自己两格宽。`--cell` 把宽度定成十六格，所以一格里的条是八个 emoji：一个字形占整格的 12.5%，精确的值就在旁边那一列。
-
-### 13. 四象限
-
-{{fig:emoji:quadrant}}
-
-**代价**：符号与色块各说一件事——符号标出「这里有个东西」，色块说它有多大。色块按值分四档（`🟦🟩🟨🟧`，值越大颜色越重），符号有六种（`●◆▲■★◉`），落在同一格里的两个项目仍然分得开。emoji 模式下每格三格宽——两格给色块，一格给符号，字符版是两格。
-
-**布局**：标签分上下两层——上半在上、下半在下。只分两层是因为标签放侧面要按最宽的标签补空格，中文双宽，一补就歪。
 
 ## 什么时候整个换回字符版
 
@@ -311,3 +305,25 @@ $ textchart apply demos/funnel.json --mode emoji
 ## 收一句
 
 emoji 版不是字符版的替代品，是**表格里的字符版**：宽度让给表格，数值排在图形前面，凡是能指两样东西的颜色都由图例点名。终端与代码块里，还是字符稳。
+
+## 常见问题
+
+### 为什么折线没有 emoji 版？
+
+折线靠两样东西承载信息：高度和框线字符。emoji 两样都没有——🟦 没有高度，`╭` 也没有对应的 emoji。所以十四种里只有折线一种在 emoji 模式下缺席，其余十三种都有。
+
+### 哪些形式换成 emoji 之后一个字都没变？
+
+三种：迷你趋势、点图、箱线图。趋势要的是高度，点要的是小而密，箱线图要的是细线，emoji 都给不了，后端干脆照字符版画，输出逐字相同。
+
+### 表格里的 emoji 怎么才能对齐？
+
+不用你对齐。格子只放图形，精确的值放在表格自己的列里，让渲染器去管列宽。emoji 一个字形占两格，`--cell` 固定把图形区定成十六格，也就是八个 emoji，所以每一行的宽度天然一致。
+
+### 色弱的读者怎么办？
+
+别让颜色独自承担信息。字符版的 `·░▒▓█` 是同一色相由浅到深，emoji 版只能拿到彩虹色阶——这是 emoji 的固有短板。真要考虑色觉，规矩是让图例把每一级、每一段都点名，让符号和数字替颜色说第二遍。
+
+### 终端里到底能不能用 emoji？
+
+能用，但宽度要先算清楚：漏斗不减半，emoji 条是字符版的两倍宽。行宽吃紧的地方，老老实实切回字符版——字符版的方块字形在哪儿都是一格宽。

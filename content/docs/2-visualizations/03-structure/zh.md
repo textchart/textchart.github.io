@@ -1,7 +1,7 @@
 ---
-title: "用 ASCII 画结构图：GitHub 上不靠渲染器也能画架构"
+title: "用框线字符画清楚谁连着谁"
 nav: "结构图"
-desc: "第三篇：ASCII 结构图的字符速查与显示宽度、spinip 的动词×模块可达性矩阵、十二种形态的画法与坑、放进 GitHub 的规矩，以及跟 mermaid 的分工。"
+desc: "ASCII 结构图：字符速查与显示宽度、目录树、动词×模块可达性矩阵、框图与分层，十二种形态的画法与坑，放进 GitHub 的规矩，以及跟 mermaid 的分工。"
 group: how
 order: 3
 ---
@@ -27,7 +27,7 @@ order: 3
 | 状态 | `✓ ▲ ✗` | 三态一组：`✓ ok` `▲ warn` `✗ no` |
 | 层级 | `● ○ ·` | 可达性矩阵里的主体 / 关键 / 共用 |
 
-**宽度**：框线字符都是**一格宽**（跟拉丁字母一样），所以能对齐。中日韩字符**两格宽**——框里放中文要按显示宽度算，不是按字符数；后端画数据图时就是这么量的（[rules](/zh/docs/rules/)）。
+**宽度**：框线字符都是**一格宽**（跟拉丁字母一样），所以能对齐。中日韩字符**两格宽**——框里放中文要按显示宽度算，不是按字符数；后端画数据图时就是这么量的（[宽度规则](/zh/docs/rules/width-and-glyphs/)）。
 
 ## 十二个形态
 
@@ -285,11 +285,11 @@ cloudflare — top 15 edge IPs · 1986 candidates probed
 
 - **节点超过十几个**——画布装不下，读者也读不完。降维：按子系统拆（见 [code-structure-matrix](https://github.com/edwinjhlee/ai/blob/main/skills/code-structure-matrix/SKILL.md)）。
 - **需要方向之外的语义**（时序、状态迁移、生命周期）——上 mermaid 或 SVG。
-- **要给数字的图**——那是 [textchart](/zh/docs/textchart/) 的事，别混。
+- **要给数字的图**——那是 [字符版数据图](/zh/docs/visualizations/all-forms/) 的事，别混。
 
 ## 工具（还没做完）
 
-画数据图的字符后端是**一个 Rust 二进制，无运行时依赖**——版本 0.5.0，crates.io、NuGet 工具包与 GitHub release 三处都发。它画的是**十四种数据形式**：`bar` `stacked` `sparkline` `line` `dot` `heatmap` `pictogram` `matrix` `gantt` `bullet` `diverging` `funnel` `boxplot` `quadrant`。数据图那几页上的图就是它自己的输出，构建时重渲一遍，CI 拿快照比对——快照过期，构建就红。
+画数据图的字符后端是**一个 Rust 二进制，无运行时依赖**——版本 0.5.1，crates.io、NuGet 工具包与 GitHub release 三处都发。它画的是**十四种数据形式**：`bar` `stacked` `sparkline` `line` `dot` `heatmap` `pictogram` `matrix` `gantt` `bullet` `diverging` `funnel` `boxplot` `quadrant`。数据图那几页上的图就是它自己的输出，构建时重渲一遍，CI 拿快照比对——快照过期，构建就红。
 
 它的 `matrix` 形式画的是**状态网格**——`✓ ok` `▲ warn` `✗ no`——不是上面那种模块可达矩阵，两回事。
 
@@ -300,3 +300,25 @@ draw 的结构 spec（`n=` 节点 / `e=` 边 / `b=` 边界）能画架构图、�
 ## 收一句
 
 **ASCII 图的价值不在好看，在哪儿都在**：README、issue、提交信息、终端，一份文本走天下。什么时候该让位给 mermaid？结构复杂到字符画不清楚的那天。
+
+## 常见问题
+
+### ASCII 图和 mermaid，我该选哪个？
+
+看结构复杂不复杂。层级、矩阵、简单依赖、目录树——ASCII everywhere 都看得到，还能 diff。状态机、时序、类图、复杂拓扑——mermaid 在 GitHub 上渲染得更好看。唯一别做的，是为了让图「更专业」把 ASCII 换掉：换一个地方看，它就没了。
+
+### 框里放中文老是歪，怎么算宽度？
+
+按显示宽度算，不是按字符数。框线字符一格宽，中日韩字符两格宽；拉丁字母一格宽。所以一个六字的中文标签在框里占十二格，后端画数据图时也是这么量的。
+
+### 目录树画到几层就该停？
+
+四层。再深就换成表格或者列表——层数一多，缩进本身就成了要读的信息，读者得先数空格才知道谁是谁。
+
+### 结构图里能不能用 emoji？
+
+不要放在框里、矩阵里、目录树里。emoji 的显示宽度不固定，同一个字形有的终端算一格，有的算两格，右边框一旦依赖它就会歪。列表式结构（没有框）里可以用，只要把数值列按 emoji 占两格算。
+
+### 提交信息和 release notes 里能贴这种图吗？
+
+能。ASCII 图就是纯文本，提交信息、release notes、issue、README 都能放——这也是它跟 SVG 最大的区别：SVG 在那些地方只能变成一个附件链接，ASCII 本身就是内容。

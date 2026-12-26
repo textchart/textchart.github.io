@@ -207,7 +207,8 @@ function expand(content, lang = 'en') {
         return readFileSync(file, 'utf8').trimEnd();
       }
       if (!name) return '';
-      backend = backend || 'demo';
+      // `{{cell:name::n}}` means one cell of the emoji rendering
+      backend = backend || (kind === 'cell' ? 'cell' : 'demo');
       // the third slot is either a caption of your own, or "mini" (the shape
       // alone, for an index of forms)
       const mini = caption === 'mini';
@@ -268,38 +269,74 @@ function outlineOf(html) {
   }));
 }
 
-function loadDocs(lang) {
-  const dir = join(ROOT, 'content/docs', lang);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.md'))
-    .map((f) => {
-      const file = join(dir, f);
-      const { data, content } = matter(readFileSync(file, 'utf8'));
-      const html = md.render(expand(content, lang));
-      return {
-        lang,
-        stem: f.replace(/\.md$/, ''),
-        file,
-        mtime: statSync(file).mtime,
-        title: data.title || site.name,
-        nav: data.nav || '',
-        desc: data.desc || '',
-        date: isoDate(data.date),
-        group: data.group || 'guide',
-        order: Number(data.order ?? 100),
-        html,
-        outline: outlineOf(html),
-      };
-    })
-    .sort((a, b) => a.order - b.order || a.stem.localeCompare(b.stem));
+/**
+ * The docs are a tree, the way a reference is a tree: a numbered category
+ * directory, an article directory inside it, and one file per language.
+ *
+ *   content/docs/2-visualizations/01-all-forms/en.md
+ *
+ * The numbers order the tree; the URLs drop them.
+ */
+const DOCS = join(ROOT, 'content/docs');
+
+function slugOf(dirName) {
+  return dirName.replace(/^\d+-/, '');
 }
 
-const docs = { en: loadDocs('en'), zh: loadDocs('zh') };
-const byStem = {
-  en: new Map(docs.en.map((p) => [p.stem, p])),
-  zh: new Map(docs.zh.map((p) => [p.stem, p])),
-};
+function loadTree() {
+  if (!existsSync(DOCS)) return { en: [], zh: [], categories: [] };
+  const cats = readdirSync(DOCS)
+    .filter((d) => /^\d+-/.test(d) && existsSync(join(DOCS, d)) && statSync(join(DOCS, d)).isDirectory())
+    .sort();
+  const categories = [];
+  const byLang = { en: [], zh: [] };
+  for (const cat of cats) {
+    const catSlug = slugOf(cat);
+    const arts = readdirSync(join(DOCS, cat))
+      .filter((d) => /^\d+-/.test(d) && existsSync(join(DOCS, cat, d)) && statSync(join(DOCS, cat, d)).isDirectory())
+      .sort();
+    const entry = { id: catSlug, slug: catSlug, articles: [] };
+    for (const art of arts) {
+      const artSlug = slugOf(art);
+      for (const lang of ['en', 'zh']) {
+        const file = join(DOCS, cat, art, `${lang}.md`);
+        if (!existsSync(file)) continue;
+        const { data, content } = matter(readFileSync(file, 'utf8'));
+        const html = md.render(expand(content, lang));
+        const doc = {
+          lang,
+          cat: catSlug,
+          catSlug,
+          slug: artSlug,
+          stem: `${catSlug}/${artSlug}`,
+          url: `${LANGS[lang].dir}/docs/${catSlug}/${artSlug}/`,
+          file,
+          mtime: statSync(file).mtime,
+          title: data.title || site.name,
+          nav: data.nav || '',
+          desc: data.desc || '',
+          date: isoDate(data.date),
+          html,
+          outline: outlineOf(html),
+        };
+        byLang[lang].push(doc);
+        if (lang === 'en') entry.articles.push(doc);
+      }
+    }
+    if (entry.articles.length) categories.push(entry);
+  }
+  return { ...byLang, categories };
+}
+
+const tree = loadTree();
+const docs = { en: tree.en, zh: tree.zh };
+const categories = tree.categories;
+
+/** The label of a category: site.json names it, the tree orders it. */
+function catLabel(cat, lang) {
+  const g = (site.cats || []).find((c) => c.id === cat.id);
+  return g ? g[lang] || g.en : cat.id;
+}
 
 // ---------------------------------------------------------------- skills
 
@@ -563,8 +600,8 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function urlFor(lang, stem) {
-  return `${SITE}${LANGS[lang].dir}/docs/${stem}/`;
+function urlFor(lang, doc) {
+  return `${SITE}${doc.url}`;
 }
 
 function docsUrl(lang) {
@@ -597,12 +634,13 @@ function sidebarHtml(lang, currentStem, currentPath) {
   n.push(`    <a class="item lvl1${homeCur ? ' current' : ''}" href="${homeHref}">${ICONS.home}${lang === 'zh' ? '首页' : 'Home'}</a>`);
   const docsCur = currentPath === docsHref;
   n.push(`    <a class="item lvl1${docsCur ? ' current' : ''}" href="${docsHref}">${ICONS.list}${lang === 'zh' ? '文档' : 'Docs'}</a>`);
-  for (const g of site.groups) {
-    const items = docs[lang].filter((x) => x.group === g.id);
-    n.push(`    <button class="item group" data-group="${g.id}" aria-expanded="true">${CHEV}<span>${esc(g[lang])}</span></button>`);
+  for (const cat of categories) {
+    const items = docs[lang].filter((x) => x.cat === cat.id);
+    if (!items.length) continue;
+    n.push(`    <button class="item group" data-group="${cat.id}" aria-expanded="true">${CHEV}<span>${esc(catLabel(cat, lang))}</span></button>`);
     for (const p of items) {
       const cur = p.stem === currentStem;
-      n.push(`    <a class="item lvl2${cur ? ' current' : ''}" href="${dir}/docs/${p.stem}/">${esc(p.nav || p.title)}</a>`);
+      n.push(`    <a class="item lvl2${cur ? ' current' : ''}" href="${dir}/docs/${p.cat}/${p.slug}/">${esc(p.nav || p.title)}</a>`);
     }
   }
   n.push(`    <div class="sep"></div>`);
@@ -684,20 +722,19 @@ function jsonLd(obj) {
 
 // ---------------------------------------------------------------- doc index
 
-function docListHtml(lang, groups) {
+function docListHtml(lang) {
   const L = LANGS[lang];
   const blocks = [];
-  for (const g of site.groups) {
-    if (groups && !groups.includes(g.id)) continue;
-    const items = docs[lang].filter((p) => p.group === g.id);
+  for (const cat of categories) {
+    const items = docs[lang].filter((p) => p.cat === cat.id);
     if (!items.length) continue;
-    blocks.push(`  <p class="groupname">${esc(g[lang])}</p>
+    blocks.push(`  <p class="groupname">${esc(catLabel(cat, lang))}</p>
   <ul class="postlist">
 ${items
   .map(
     (p) => `    <li>
       <div class="post">
-        <h2><a href="${L.dir}/docs/${p.stem}/">${esc(p.title)}</a></h2>
+        <h2><a href="${L.dir}/docs/${p.cat}/${p.slug}/">${esc(p.title)}</a></h2>
         <p>${esc(p.desc)}</p>
       </div>
     </li>`,
@@ -710,7 +747,7 @@ ${items
 
 function docIndexPage(lang) {
   const L = LANGS[lang];
-  const indexOutline = site.groups.map((g) => ({ id: 'group-' + g.id, text: g[lang], level: 2 }));
+  const indexOutline = categories.map((c) => ({ id: 'group-' + c.id, text: catLabel(c, lang), level: 2 }));
   const title = lang === 'zh' ? '文档' : 'Docs';
   const desc =
     lang === 'zh'
@@ -719,7 +756,7 @@ function docIndexPage(lang) {
   const body = `<article class="prose">
   <h1>${esc(title)}</h1>
   <p class="meta">${docs[lang].length} ${lang === 'zh' ? '篇文档' : 'documents'} · ${esc(site.tagline[lang])}</p>
-${docListHtml(lang, null)}
+${docListHtml(lang)}
 </article>`;
   const ld = {
     '@context': 'https://schema.org',
@@ -764,7 +801,7 @@ ${docListHtml(lang, null)}
 
 function docPage(lang, p) {
   const L = LANGS[lang];
-  const url = urlFor(lang, p.stem);
+  const url = urlFor(lang, p);
   const list = docs[lang];
   const idx = list.findIndex((x) => x.stem === p.stem);
   const prev = idx > 0 ? list[idx - 1] : null;
@@ -774,12 +811,12 @@ function docPage(lang, p) {
   nav.push(`  <a class="back" href="${L.dir}/docs/">${lang === 'zh' ? '← 返回文档' : '← Back to the docs'}</a>`);
   if (prev) {
     nav.push(
-      `  <a href="${L.dir}/docs/${prev.stem}/"><span class="k">${lang === 'zh' ? '上一篇' : 'Previous'}</span>${esc(prev.nav || prev.title)}</a>`,
+      `  <a href="${L.dir}/docs/${prev.cat}/${prev.slug}/"><span class="k">${lang === 'zh' ? '上一篇' : 'Previous'}</span>${esc(prev.nav || prev.title)}</a>`,
     );
   }
   if (next) {
     nav.push(
-      `  <a href="${L.dir}/docs/${next.stem}/"><span class="k">${lang === 'zh' ? '下一篇' : 'Next'}</span>${esc(next.nav || next.title)}</a>`,
+      `  <a href="${L.dir}/docs/${next.cat}/${next.slug}/"><span class="k">${lang === 'zh' ? '下一篇' : 'Next'}</span>${esc(next.nav || next.title)}</a>`,
     );
   }
 
@@ -824,6 +861,8 @@ ${nav.join('\n')}
   return page({
     lang,
     stem: p.stem,
+    canonical: urlFor(lang, p),
+    altCanonical: urlFor(L.alt, docs[L.alt].find((x) => x.stem === p.stem) || p),
     title: p.title,
     desc: p.desc,
     body,
@@ -856,7 +895,7 @@ function landingPage(lang) {
   const url = homeUrl(lang);
   const body = `<article class="prose landing">
 ${p.html}
-${docListHtml(lang, null)}
+${docListHtml(lang)}
 </article>`;
   const ld = {
     '@context': 'https://schema.org',
@@ -954,16 +993,13 @@ for (const lang of ['en', 'zh']) {
   entry(docsUrl(lang), newest(lang), docAlts);
 }
 
-for (const stem of new Set([...byStem.en.keys(), ...byStem.zh.keys()])) {
-  const alts = [];
-  if (byStem.en.has(stem)) alts.push({ hreflang: 'en', href: urlFor('en', stem) });
-  if (byStem.zh.has(stem)) alts.push({ hreflang: 'zh-Hans', href: urlFor('zh', stem) });
-  alts.push({ hreflang: 'x-default', href: urlFor('en', stem) });
-  for (const lang of ['en', 'zh']) {
-    const p = byStem[lang].get(stem);
-    if (!p) continue;
-    entry(urlFor(lang, stem), p.mtime.toISOString().slice(0, 10), alts);
-  }
+for (const doc of docs.en) {
+  const alts = [{ hreflang: 'en', href: urlFor('en', doc) }];
+  const zh = docs.zh.find((x) => x.stem === doc.stem);
+  if (zh) alts.push({ hreflang: 'zh-Hans', href: urlFor('zh', zh) });
+  alts.push({ hreflang: 'x-default', href: urlFor('en', doc) });
+  entry(urlFor('en', doc), doc.mtime.toISOString().slice(0, 10), alts);
+  if (zh) entry(urlFor('zh', zh), zh.mtime.toISOString().slice(0, 10), alts);
 }
 
 if (SKILLS_OK) {
@@ -1050,11 +1086,22 @@ for (const lang of ['en', 'zh']) {
   const L = LANGS[lang];
   const dir = join(OUT, `${L.dir}/docs`);
   if (!existsSync(dir)) continue;
+  const known = new Set(docs[lang].map((d) => d.cat));
   for (const item of readdirSync(dir, { withFileTypes: true })) {
     if (!item.isDirectory()) continue;
-    if (!byStem[lang].has(item.name)) {
+    if (!known.has(item.name)) {
       rmSync(join(dir, item.name), { recursive: true, force: true });
       console.log(`removed stale ${L.dir}/docs/${item.name}`);
+      continue;
+    }
+    const artDir = join(dir, item.name);
+    const knownArts = new Set(docs[lang].filter((d) => d.cat === item.name).map((d) => d.slug));
+    for (const art of readdirSync(artDir, { withFileTypes: true })) {
+      if (!art.isDirectory()) continue;
+      if (!knownArts.has(art.name)) {
+        rmSync(join(artDir, art.name), { recursive: true, force: true });
+        console.log(`removed stale ${L.dir}/docs/${item.name}/${art.name}`);
+      }
     }
   }
 }

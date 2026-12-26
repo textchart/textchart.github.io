@@ -1,5 +1,5 @@
 ---
-title: "One document, two backends"
+title: "One JSON document draws as characters or SVG"
 nav: "Two backends"
 desc: "textchart/v1 is one JSON document that several backends read: the characters you see in a terminal, and the SVG behind a draw link. Which of the fourteen forms survive the trip, and what `?d=` really carries."
 group: limits

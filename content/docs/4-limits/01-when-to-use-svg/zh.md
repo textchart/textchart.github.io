@@ -1,5 +1,5 @@
 ---
-title: "字符图什么时候是错的答案"
+title: "什么时候该换 SVG"
 nav: "什么时候换 SVG"
 desc: "字符图有三处硬伤：读不出精确值、没有刻度也不能交互、量一多就撑爆。这一篇说清每一条的代价、什么时候真该换，以及换成什么。"
 group: limits
@@ -116,7 +116,7 @@ $ textchart apply demos/gonet-code-stats.json
 
 > 数据：{{datalink:gonet-code-stats}}
 
-怎么把这份文档变成 draw 的链接、`?d=` 里放的是什么，见[一份文档，两种后端](/zh/docs/limits/draw-or-textchart/)。
+怎么把这份文档变成 draw 的链接、`?d=` 里放的是什么，见[一份 JSON，画成字符，也画成 SVG](/zh/docs/limits/draw-or-textchart/)。
 
 ## 相关的几处（不是同一个东西，各答一件事）
 
@@ -146,7 +146,7 @@ $ textchart apply demos/gonet-code-stats.json
 
 ### draw 能画字符图能画的全部东西吗？
 
-不能。十四种形式里只有四种能变成 draw 的链接，另外九种（热力图、象形图、状态矩阵、甘特、子弹图、发散条、漏斗、箱线图、四象限）draw 没有对应的图种——字符是它们唯一的出路。对应表在[一份文档，两种后端](/zh/docs/limits/draw-or-textchart/)。
+不能。十四种形式里只有四种能变成 draw 的链接，另外九种（热力图、象形图、状态矩阵、甘特、子弹图、发散条、漏斗、箱线图、四象限）draw 没有对应的图种——字符是它们唯一的出路。对应表在[一份 JSON，画成字符，也画成 SVG](/zh/docs/limits/draw-or-textchart/)。
 
 ### 同一页里放表格和图，算不算重复？
 

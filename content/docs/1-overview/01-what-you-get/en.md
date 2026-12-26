@@ -1,7 +1,7 @@
 ---
-title: "SVG cannot reach your terminal; characters can"
+title: "Put a chart in your terminal, log, diff or CI output"
 nav: "What you get"
-desc: "What you get when the chart has to survive a terminal, a log, a diff, an email or a CI run: one JSON document in, characters out, with the numbers travelling beside every shape."
+desc: "Where an SVG never arrives — a terminal, a log, a diff, plain-text mail, a CI run — one JSON document goes in and characters come out, with the numbers travelling beside every shape."
 group: how
 order: 1
 ---
@@ -96,7 +96,7 @@ Because an image needs a renderer, and the terminal, the log file, the diff, the
 
 ### Is a character chart as good as an SVG chart?
 
-No, and it should not pretend to be. It is lossy: there is no scale to read a value off, no interaction, no hover. It is the right answer where an SVG cannot arrive — and where one can, use one. [When a character chart is the wrong answer](/docs/limits/when-to-use-svg/) lists the three cases.
+No, and it should not pretend to be. It is lossy: there is no scale to read a value off, no interaction, no hover. It is the right answer where an SVG cannot arrive — and where one can, use one. [When to switch from characters to SVG](/docs/limits/when-to-use-svg/) lists the three cases.
 
 ### Do I have to install the binary to use this with an agent?
 

@@ -1,5 +1,5 @@
 ---
-title: "Your first character chart in three minutes"
+title: "Your first chart in three minutes"
 nav: "First chart"
 desc: "Install the binary, write one JSON document, run one command. The document field by field, the flags every form shares, and the three errors you will hit first."
 group: how
@@ -189,7 +189,7 @@ Because `--mini` was passed (or `--cell`): those print the shape alone. Drop the
 
 ### How do I put the chart in a table cell?
 
-`--mode emoji --cell` prints the bar glyphs and nothing else, in an area 16 cells wide — eight emoji — so the table keeps its own columns for the label and the numbers. [A chart inside a table cell](/docs/practice/in-a-table/) has the whole recipe.
+`--mode emoji --cell` prints the bar glyphs and nothing else, in an area 16 cells wide — eight emoji — so the table keeps its own columns for the label and the numbers. [Put a chart inside a table cell](/docs/practice/in-a-table/) has the whole recipe.
 
 ### Do I have to install it?
 

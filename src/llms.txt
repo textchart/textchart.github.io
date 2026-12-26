@@ -12,33 +12,33 @@ The site: https://textchart.github.io
 
 **What you get** — https://textchart.github.io/docs/overview/
 
-- https://textchart.github.io/docs/overview/what-you-get/ — SVG cannot reach your terminal; characters can
-- https://textchart.github.io/docs/overview/pick-the-form/ — pick the form by the shape of your data
-- https://textchart.github.io/docs/overview/first-chart/ — your first character chart in three minutes
+- https://textchart.github.io/docs/overview/what-you-get/ — Put a chart in your terminal, log, diff or CI output
+- https://textchart.github.io/docs/overview/pick-the-form/ — Pick the chart by the shape of your data
+- https://textchart.github.io/docs/overview/first-chart/ — Your first chart in three minutes
 
 **The forms** — https://textchart.github.io/docs/visualizations/
 
-- https://textchart.github.io/docs/visualizations/all-forms/ — fourteen forms, and the shape each one fits
-- https://textchart.github.io/docs/visualizations/emoji/ — the same charts in emoji, and what emoji costs
-- https://textchart.github.io/docs/visualizations/structure/ — draw who connects to whom, in box-drawing characters
+- https://textchart.github.io/docs/visualizations/all-forms/ — Fourteen charts, all in one place
+- https://textchart.github.io/docs/visualizations/emoji/ — Emoji charts: when they work, what they cost
+- https://textchart.github.io/docs/visualizations/structure/ — Architecture and dependency diagrams, in plain characters
 
 **Putting them to work** — https://textchart.github.io/docs/practice/
 
-- https://textchart.github.io/docs/practice/where-charts-go/ — one dataset, four places
-- https://textchart.github.io/docs/practice/in-a-table/ — a chart inside a table cell
-- https://textchart.github.io/docs/practice/pipeline/ — the same chart every time, from a script
+- https://textchart.github.io/docs/practice/where-charts-go/ — Put the same chart in your release notes, issue and README
+- https://textchart.github.io/docs/practice/in-a-table/ — Put a chart inside a table cell
+- https://textchart.github.io/docs/practice/pipeline/ — Every release ships the same chart
 
 **Where characters stop** — https://textchart.github.io/docs/limits/
 
-- https://textchart.github.io/docs/limits/when-to-use-svg/ — three reasons a character chart is the wrong answer
-- https://textchart.github.io/docs/limits/draw-or-textchart/ — one document, two backends
-- https://textchart.github.io/docs/limits/scale-and-precision/ — too many values, not enough room
+- https://textchart.github.io/docs/limits/when-to-use-svg/ — When to switch from characters to SVG
+- https://textchart.github.io/docs/limits/draw-or-textchart/ — One JSON document draws as characters or SVG
+- https://textchart.github.io/docs/limits/scale-and-precision/ — When the data outgrows the chart
 
 **Traps to avoid** — https://textchart.github.io/docs/rules/
 
-- https://textchart.github.io/docs/rules/traps/ — twelve traps that make readers misread
-- https://textchart.github.io/docs/rules/width-and-glyphs/ — width decides everything
-- https://textchart.github.io/docs/rules/numbers-and-legends/ — the number must travel with the picture
+- https://textchart.github.io/docs/rules/traps/ — Twelve ways readers misread your chart
+- https://textchart.github.io/docs/rules/width-and-glyphs/ — Width decides everything
+- https://textchart.github.io/docs/rules/numbers-and-legends/ — The number must travel with the picture
 
 Chinese: https://textchart.github.io/zh/ and https://textchart.github.io/zh/docs/
 

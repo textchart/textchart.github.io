@@ -106,31 +106,31 @@ textchart 把数据画成字符，落在 CI 输出、提交信息、纯文本邮
 
 **你能得到什么**
 
-- **[SVG 到不了终端，字符可以](/zh/docs/overview/what-you-get/)** —— SVG 送不到的地方，图还在
-- **[按数据的形状挑形式](/zh/docs/overview/pick-the-form/)** —— 手里这组数，该用十四种里的哪一种
-- **[三分钟画出第一张字符图](/zh/docs/overview/first-chart/)** —— 装上、一份文档、一条命令
+- **[把图放进终端、日志、diff 或 CI 输出](/zh/docs/overview/what-you-get/)** —— 一份 JSON 进去，字符出来，数值跟在图形旁边
+- **[按数据的形状挑图](/zh/docs/overview/pick-the-form/)** —— 排行、趋势、关系：十四种形式，一张速查表
+- **[三分钟画出第一张图](/zh/docs/overview/first-chart/)** —— 装上、写一份文档、跑一条命令
 
 **这些形式**
 
-- **[十四种形式，各有各的形状](/zh/docs/visualizations/all-forms/)** —— 每一种：画什么、什么时候别用
-- **[同一批图换成 emoji，代价是什么](/zh/docs/visualizations/emoji/)** —— 十三种 emoji 版与它的三条代价
-- **[用框线字符画清楚谁连着谁](/zh/docs/visualizations/structure/)** —— 树、矩阵、框图，不要渲染器
+- **[十四种图，一次看全](/zh/docs/visualizations/all-forms/)** —— 每一种画什么、什么时候别用
+- **[emoji 什么时候好用，代价是什么](/zh/docs/visualizations/emoji/)** —— 十三种 emoji 版与它的三笔代价
+- **[架构图与依赖图，用字符就能画](/zh/docs/visualizations/structure/)** —— 树、矩阵、框图，不要渲染器
 
 **用起来**
 
-- **[同一份数据，四个去处](/zh/docs/practice/where-charts-go/)** —— 终端、release notes、issue、README
-- **[表格单元格里的图](/zh/docs/practice/in-a-table/)** —— 单元格放形状，数值另占列
-- **[从脚本里，稳定地产出同一张图](/zh/docs/practice/pipeline/)** —— 数字来自流水线的时候
+- **[同一份数据，放进终端、release notes、issue 和 README](/zh/docs/practice/where-charts-go/)** —— 一份数据文档，四处画它
+- **[把图放进表格单元格](/zh/docs/practice/in-a-table/)** —— 格子放形状，数值另占列
+- **[每次发布，产出同一张图](/zh/docs/practice/pipeline/)** —— 数字来自流水线，不来自提示词
 
 **字符图的边界**
 
-- **[字符图什么时候是错的答案](/zh/docs/limits/when-to-use-svg/)** —— 有损、没有刻度、二十个值就撑爆
-- **[一份文档，两种后端](/zh/docs/limits/draw-or-textchart/)** —— 同一份 spec，字符与 SVG 各读各的
-- **[值太多、位置不够](/zh/docs/limits/scale-and-precision/)** —— 24 格装得下什么，装不下怎么办
+- **[什么时候该换 SVG](/zh/docs/limits/when-to-use-svg/)** —— 有损、没有刻度、二十个值就撑爆
+- **[一份 JSON，画成字符，也画成 SVG](/zh/docs/limits/draw-or-textchart/)** —— 一份 spec，两个渲染器
+- **[数据一多，图就撑不住](/zh/docs/limits/scale-and-precision/)** —— 24 格装得下什么，装不下怎么办
 
 **别踩这些坑**
 
-- **[十二条让读者读错的坑](/zh/docs/rules/traps/)** —— 我们踩过的，与各自的解法
+- **[十二条让读者读错图的坑](/zh/docs/rules/traps/)** —— 我们踩过的，与各自的解法
 - **[宽度决定一切](/zh/docs/rules/width-and-glyphs/)** —— emoji 两格、中文两格、代码块里该用什么字符
 - **[数值必须跟着图走](/zh/docs/rules/numbers-and-legends/)** —— 精确值、占比、图例与口径
 

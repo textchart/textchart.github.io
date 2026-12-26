@@ -1,5 +1,5 @@
 ---
-title: "值太多、位置不够"
+title: "数据一多，图就撑不住"
 nav: "规模与精度"
 desc: "格子是有限的：条形 24 格、热力一行几十列、四象限 15 × 9。数据一多，要么加宽、要么换表格、要么换 SVG；精度怎么救，也在这一篇。"
 group: limits
@@ -134,7 +134,7 @@ $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
 - 要刻度。
 - 要交互。
 
-三条里有一条成立，就该换。字符图在终端里仍然更省事——同一份数据两边都能画，边界写在[一份文档，两种后端](/zh/docs/limits/draw-or-textchart/)。
+三条里有一条成立，就该换。字符图在终端里仍然更省事——同一份数据两边都能画，边界写在[一份 JSON，画成字符，也画成 SVG](/zh/docs/limits/draw-or-textchart/)。
 
 ## 常见问题
 

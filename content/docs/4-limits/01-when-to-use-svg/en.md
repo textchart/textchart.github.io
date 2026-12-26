@@ -1,5 +1,5 @@
 ---
-title: "Three reasons a character chart is the wrong answer"
+title: "When to switch from characters to SVG"
 nav: "When to use SVG"
 desc: "A character chart is lossy, has no scale to read a value off, and outgrows an 80-column terminal. What each limit costs, when it is time to switch, and what to switch to."
 group: limits
@@ -115,7 +115,7 @@ https://x-cmd.com/draw?type=bar&d=<URL-encoded JSON>
 
 One thing to know: a hosted URL is public. Putting the data in a URL puts it on the internet, which is rule 10 of the rules page — sensitive data gets rendered locally, never linked.
 
-Not every shape survives the trip: of the fourteen textchart forms, only four turn into a draw link, and two of them change shape on the way. The other nine have no counterpart at all — characters are their only road out. [One document, two backends](/docs/limits/draw-or-textchart/) has the table.
+Not every shape survives the trip: of the fourteen textchart forms, only four turn into a draw link, and two of them change shape on the way. The other nine have no counterpart at all — characters are their only road out. [One JSON document draws as characters or SVG](/docs/limits/draw-or-textchart/) has the table.
 
 ## Which one: three steps
 

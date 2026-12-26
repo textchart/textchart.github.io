@@ -1,5 +1,5 @@
 ---
-title: "The same chart every time, from a script"
+title: "Every release ships the same chart"
 nav: "From a script"
 desc: "How a pipeline produces a chart that does not drift: pin the counting rules, pick one of the two command paths, let the binary draw it, and archive the data beside the picture."
 group: practice

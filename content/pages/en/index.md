@@ -106,31 +106,31 @@ The CLI is optional. Most of the time an agent that reads the [skill](/skills/te
 
 **What you get**
 
-- **[SVG cannot reach your terminal; characters can](/docs/overview/what-you-get/)** — the chart that survives where an SVG never arrives
-- **[Pick the form by the shape of your data](/docs/overview/pick-the-form/)** — which of the fourteen fits the numbers you have
-- **[Your first character chart in three minutes](/docs/overview/first-chart/)** — install, one document, one command
+- **[Put a chart in your terminal, log, diff or CI output](/docs/overview/what-you-get/)** — one JSON in, characters out, the numbers beside the shape
+- **[Pick the chart by the shape of your data](/docs/overview/pick-the-form/)** — a ranking, a trend, a relation: fourteen forms, one cheat sheet
+- **[Your first chart in three minutes](/docs/overview/first-chart/)** — install, write one document, run one command
 
 **The forms**
 
-- **[Fourteen forms, and the shape each one fits](/docs/visualizations/all-forms/)** — every form, what it draws, when not to use it
-- **[The same charts in emoji, and what emoji costs](/docs/visualizations/emoji/)** — thirteen emoji versions and their three costs
-- **[Draw who connects to whom, in box-drawing characters](/docs/visualizations/structure/)** — trees, matrices and boxes without a renderer
+- **[Fourteen charts, all in one place](/docs/visualizations/all-forms/)** — what each one draws, and when not to use it
+- **[Emoji charts: when they work, what they cost](/docs/visualizations/emoji/)** — thirteen emoji versions and their three costs
+- **[Draw architecture and dependencies with plain characters](/docs/visualizations/structure/)** — trees, matrices and boxes without a renderer
 
 **Putting them to work**
 
-- **[One dataset, four places](/docs/practice/where-charts-go/)** — the terminal, the release notes, an issue, a README
-- **[A chart inside a table cell](/docs/practice/in-a-table/)** — the shape in the cell, the numbers in their own columns
-- **[The same chart every time, from a script](/docs/practice/pipeline/)** — when the numbers come from a pipeline, not a prompt
+- **[Put the same chart in your terminal, release notes, issue and README](/docs/practice/where-charts-go/)** — one data document, four drawings of it
+- **[Put a chart inside a table cell](/docs/practice/in-a-table/)** — the shape in the cell, the numbers in their own columns
+- **[Every release ships the same chart](/docs/practice/pipeline/)** — the numbers come from a pipeline, not from a prompt
 
 **Where characters stop**
 
-- **[Three reasons a character chart is the wrong answer](/docs/limits/when-to-use-svg/)** — lossy, no scale, no room for twenty values
-- **[One document, two backends](/docs/limits/draw-or-textchart/)** — the same spec renders as characters and as SVG
-- **[Too many values, not enough room](/docs/limits/scale-and-precision/)** — what fits in 24 cells, and what to do when it does not
+- **[When to switch from characters to SVG](/docs/limits/when-to-use-svg/)** — lossy, no scale, and no room for twenty values
+- **[One JSON document draws as characters or SVG](/docs/limits/draw-or-textchart/)** — one spec, two renderers
+- **[When the data outgrows the chart](/docs/limits/scale-and-precision/)** — what fits in 24 cells, and what to do when it does not
 
 **Traps to avoid**
 
-- **[Twelve traps that make readers misread](/docs/rules/traps/)** — the traps we walked into, and the fix for each
+- **[Twelve ways readers misread your chart](/docs/rules/traps/)** — the traps we walked into, and the fix for each
 - **[Width decides everything](/docs/rules/width-and-glyphs/)** — emoji is two cells, Chinese is two cells, and what fits in a code block
 - **[The number must travel with the picture](/docs/rules/numbers-and-legends/)** — values, shares, legends and counting rules
 

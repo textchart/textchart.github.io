@@ -1,5 +1,5 @@
 ---
-title: "Pick the form by the shape of your data"
+title: "Pick the chart by the shape of your data"
 nav: "Pick a form"
 desc: "Fourteen forms, one cheat sheet: look at the shape of the numbers you have — a ranking, a whole made of parts, a series over time, a relation, a spread, a plan, a target — and the form follows."
 group: how

@@ -1,5 +1,5 @@
 ---
-title: "同一份数据，四个去处"
+title: "同一份数据，放进终端、release notes、issue 和 README"
 nav: "四个去处"
 desc: "同一份代码统计落到终端与 CI、release notes、issue、README 四个地方——每处能显示什么、该放什么，以及让两次运行可以比较的口径。"
 group: practice
@@ -174,7 +174,7 @@ $ textchart apply demos/gonet-code-stats.json --cell
 | issue | SVG + 表格 | **emoji 嵌表格**，细节折叠 | 读者找结论，图是扫一眼用的 |
 | README | SVG + 表格 | **表格 + 字符条形** | 长期文档，别依赖外部图；字符不会裂 |
 
-介质决定渲染器，数据文档决定数字。这一页给你的，是以后不用再想一遍的那个决定：一个文件，四张图，四处的数字来自同一次运行。表格那版的机制在[表格单元格里的图](/zh/docs/practice/in-a-table/)，把四处串起来的脚本在[从脚本里，稳定地产出同一张图](/zh/docs/practice/pipeline/)。
+介质决定渲染器，数据文档决定数字。这一页给你的，是以后不用再想一遍的那个决定：一个文件，四张图，四处的数字来自同一次运行。表格那版的机制在[把图放进表格单元格](/zh/docs/practice/in-a-table/)，把四处串起来的脚本在[每次发布，产出同一张图](/zh/docs/practice/pipeline/)。
 
 ## FAQ
 

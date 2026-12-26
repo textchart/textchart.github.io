@@ -1,5 +1,5 @@
 ---
-title: "Twelve traps that make readers misread"
+title: "Twelve ways readers misread your chart"
 nav: "The twelve traps"
 desc: "Width, colour, connecting lines, counting rules, dates and hosted links — the twelve ways a character chart turns into a wrong conclusion, each with the cause behind it and the fix."
 group: rules

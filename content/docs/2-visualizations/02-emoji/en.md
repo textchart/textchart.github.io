@@ -1,5 +1,5 @@
 ---
-title: "The same charts in emoji, and what emoji costs"
+title: "Emoji charts: when they work, what they cost"
 nav: "In emoji"
 desc: "Thirteen of the fourteen forms have an emoji version — the line chart is the one that has none, because a line is carried by height and box drawing. What the swap costs: one glyph is two cells, the shape comes last, colour is never the only encoding."
 group: how

@@ -1,5 +1,5 @@
 ---
-title: "一份文档，两种后端"
+title: "一份 JSON，画成字符，也画成 SVG"
 nav: "两种后端"
 desc: "spec 只有一份：字符后端和 draw 读的是同一个 JSON。十四种形式里四种能变成 draw 链接，九种不能；`?d=` 里放的就是数据本身。"
 group: limits

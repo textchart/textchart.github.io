@@ -1145,6 +1145,32 @@ if (existsSync(skillsDir)) {
       console.log(`removed stale skills/${item.name}`);
     }
   }
+  // a skill that still exists may have lost files: drop what it no longer has
+  for (const s of skills) {
+    const keep = new Set([join(skillsDir, s.slug, 'index.html')]);
+    for (const d of s.docs) keep.add(join(skillsDir, s.slug, d.url, 'index.html'));
+    const keepSrc = (dir, rel) => {
+      for (const item of readdirSync(dir, { withFileTypes: true })) {
+        const path = rel ? join(rel, item.name) : item.name;
+        if (item.isDirectory()) keepSrc(join(dir, item.name), path);
+        else if (/\.(md|tsv|txt)$/.test(item.name)) keep.add(join(skillsDir, path));
+      }
+    };
+    keepSrc(join(SKILLS, s.slug), s.slug);
+    const sweep = (dir) => {
+      for (const item of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, item.name);
+        if (item.isDirectory()) {
+          sweep(p);
+          if (readdirSync(p).length === 0) rmSync(p, { recursive: true, force: true });
+        } else if (!keep.has(p)) {
+          rmSync(p, { force: true });
+          console.log(`removed stale skills/${p.slice(skillsDir.length + 1)}`);
+        }
+      }
+    };
+    sweep(join(skillsDir, s.slug));
+  }
 }
 
 console.log(

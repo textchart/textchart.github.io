@@ -1,5 +1,5 @@
 ---
-title: "Draw who connects to whom, in box-drawing characters"
+title: "Draw architecture and dependencies with plain characters"
 nav: "Structure"
 desc: "ASCII structure diagrams for GitHub — a character reference, a directory tree, a verb × module reachability matrix and a dependency box diagram, with the width rules and the split with mermaid."
 group: how

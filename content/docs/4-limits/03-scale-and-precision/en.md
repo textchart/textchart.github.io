@@ -1,5 +1,5 @@
 ---
-title: "Too many values, not enough room"
+title: "When the data outgrows the chart"
 nav: "Scale and precision"
 desc: "The picture is 24 cells wide, a terminal is 80 columns, and a bar has twenty-four steps of resolution. How wide a chart can get before it wraps, how many rows still read, and where the exact numbers go."
 group: limits
@@ -167,7 +167,7 @@ No. A heatmap prints one cell per value, so its width is the number of values in
 
 ### When do I stop and switch to SVG?
 
-When the reader needs to read a value off the picture, zoom, or hover — the three things a character chart cannot do. [Three reasons a character chart is the wrong answer](/docs/limits/when-to-use-svg/) has the full comparison.
+When the reader needs to read a value off the picture, zoom, or hover — the three things a character chart cannot do. [When to switch from characters to SVG](/docs/limits/when-to-use-svg/) has the full comparison.
 
 ## The one line to remember
 

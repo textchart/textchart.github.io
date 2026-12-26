@@ -1,5 +1,5 @@
 ---
-title: "One dataset, four places"
+title: "Put the same chart in your terminal, release notes, issue and README"
 nav: "Four places"
 desc: "The same code statistics land in the terminal, the release notes, an issue and a README — what each place can show, what belongs in it, and the counting rules that keep two runs comparable."
 group: practice
@@ -164,7 +164,7 @@ Same data, two placements: characters in a README (nothing to depend on), emoji 
 | an issue | SVG + tables | **emoji in a table**, details folded | readers came for the conclusion |
 | a README | SVG + tables | **table + character bar** | long-lived; no external images; characters never break |
 
-The medium decides the renderer; the data document decides the numbers. What you take away from this page is a decision you do not have to make again: one file, four drawings, and the numbers in all four come from the same run. The mechanics of the table version are in [A chart inside a table cell](/docs/practice/in-a-table/), and the script that keeps all four in step is in [The same chart every time, from a script](/docs/practice/pipeline/).
+The medium decides the renderer; the data document decides the numbers. What you take away from this page is a decision you do not have to make again: one file, four drawings, and the numbers in all four come from the same run. The mechanics of the table version are in [Put a chart inside a table cell](/docs/practice/in-a-table/), and the script that keeps all four in step is in [Every release ships the same chart](/docs/practice/pipeline/).
 
 ## FAQ
 

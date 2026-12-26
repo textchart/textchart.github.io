@@ -1,5 +1,5 @@
 ---
-title: "Fourteen forms, and the shape each one fits"
+title: "Fourteen charts, all in one place"
 nav: "All forms"
 desc: "Pick a chart by the shape of your data. Fourteen forms — a ranking, a composition, a trend, a relation, a spread, a plan, a target — each with the real output of the binary, the rules the backend obeys, and the case where you should not use it."
 group: how

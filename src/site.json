@@ -33,6 +33,22 @@
       "zh": "别踩这些坑"
     }
   ],
+  "redirects": [
+    { "from": "/docs/capabilities/", "to": "/docs/visualizations/all-forms/" },
+    { "from": "/zh/docs/capabilities/", "to": "/zh/docs/visualizations/all-forms/" },
+    { "from": "/docs/textchart/", "to": "/docs/visualizations/all-forms/" },
+    { "from": "/zh/docs/textchart/", "to": "/zh/docs/visualizations/all-forms/" },
+    { "from": "/docs/emojichart/", "to": "/docs/visualizations/emoji/" },
+    { "from": "/zh/docs/emojichart/", "to": "/zh/docs/visualizations/emoji/" },
+    { "from": "/docs/ascii-diagram/", "to": "/docs/visualizations/structure/" },
+    { "from": "/zh/docs/ascii-diagram/", "to": "/zh/docs/visualizations/structure/" },
+    { "from": "/docs/rules/", "to": "/docs/rules/traps/" },
+    { "from": "/zh/docs/rules/", "to": "/zh/docs/rules/traps/" },
+    { "from": "/docs/practice/", "to": "/docs/practice/where-charts-go/" },
+    { "from": "/zh/docs/practice/", "to": "/zh/docs/practice/where-charts-go/" },
+    { "from": "/docs/limits/", "to": "/docs/limits/when-to-use-svg/" },
+    { "from": "/zh/docs/limits/", "to": "/zh/docs/limits/when-to-use-svg/" }
+  ],
   "nav": {
     "en": [
       {

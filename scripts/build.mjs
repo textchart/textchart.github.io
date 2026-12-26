@@ -1106,6 +1106,34 @@ for (const lang of ['en', 'zh']) {
   }
 }
 
+/**
+ * The old addresses still answer: a small page that sends the reader (and the
+ * crawler) to the new one. The fragment is carried over, so the deep links
+ * into a section keep working.
+ */
+for (const r of site.redirects || []) {
+  const to = `${SITE}${r.to}`;
+  write(
+    `${r.from.replace(/^\//, '')}index.html`,
+    `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Moved — textchart</title>
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="${to}" />
+<meta http-equiv="refresh" content="0; url=${to}" />
+<script>location.replace(${JSON.stringify(to)} + location.hash);</script>
+</head>
+<body>
+<p>This page moved to <a href="${to}">${to}</a>.</p>
+</body>
+</html>
+`,
+  );
+}
+
+
 // the skills are mirrored: drop the skills that are gone
 const skillsDir = join(OUT, 'skills');
 if (existsSync(skillsDir)) {

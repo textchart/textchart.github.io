@@ -1,6 +1,6 @@
 ---
 title: "Width decides everything"
-nav: "Width and glyphs"
+nav: "Emoji and Chinese take two cells"
 desc: "An emoji is two cells and a Chinese character is two cells, and everything else in the block set is one. How to tell the two apart, which glyphs are safe in a code block, and how to measure a line before you paste it."
 group: rules
 order: 2

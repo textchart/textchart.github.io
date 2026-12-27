@@ -1,6 +1,6 @@
 ---
 title: "Your first chart in three minutes"
-nav: "First chart"
+nav: "Your first chart, three minutes"
 desc: "Install the binary, write one JSON document, run one command. The document field by field, the flags every form shares, and the three errors you will hit first."
 group: how
 order: 3

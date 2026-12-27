@@ -1,6 +1,6 @@
 ---
 title: "Put the same chart in your terminal, release notes, issue and README"
-nav: "Four places"
+nav: "One dataset, four places"
 desc: "The same code statistics land in the terminal, the release notes, an issue and a README — what each place can show, what belongs in it, and the counting rules that keep two runs comparable."
 group: practice
 order: 1

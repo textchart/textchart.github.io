@@ -1,6 +1,6 @@
 ---
 title: "When to switch from characters to SVG"
-nav: "When to use SVG"
+nav: "When to switch to SVG"
 desc: "A character chart is lossy, has no scale to read a value off, and outgrows an 80-column terminal. What each limit costs, when it is time to switch, and what to switch to."
 group: limits
 order: 6

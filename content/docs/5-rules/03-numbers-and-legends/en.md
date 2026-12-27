@@ -1,6 +1,6 @@
 ---
 title: "The number must travel with the picture"
-nav: "Numbers and legends"
+nav: "The numbers travel with the picture"
 desc: "A bar carries a proportion and nothing else. How the exact value, the share, the legend and the counting rules travel with the shape — and why a hosted link counts as publishing the data."
 group: rules
 order: 3

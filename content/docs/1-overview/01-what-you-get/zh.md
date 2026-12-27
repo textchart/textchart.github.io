@@ -1,6 +1,6 @@
 ---
 title: "把图放进终端、日志、diff 或 CI 输出"
-nav: "你能得到什么"
+nav: "终端、日志、CI 里都能放图"
 desc: "SVG 到不了的地方：终端、日志、diff、纯文本邮件、CI。一份 JSON 进去，字符出来，数值永远跟着图形走。"
 group: how
 order: 1

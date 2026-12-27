@@ -1,6 +1,6 @@
 ---
 title: "Put a chart inside a table cell"
-nav: "In a table"
+nav: "A chart inside a table cell"
 desc: "How to put a bar, a sparkline or a status row into a table: what the cell holds, what the columns hold, why an emoji is two cells wide, and when a table cell is the wrong place for a chart."
 group: practice
 order: 2

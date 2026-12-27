@@ -1,6 +1,6 @@
 ---
 title: "Put a chart in your terminal, log, diff or CI output"
-nav: "What you get"
+nav: "A chart in every plain-text place"
 desc: "Where an SVG never arrives — a terminal, a log, a diff, plain-text mail, a CI run — one JSON document goes in and characters come out, with the numbers travelling beside every shape."
 group: how
 order: 1

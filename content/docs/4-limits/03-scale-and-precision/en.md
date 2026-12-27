@@ -1,6 +1,6 @@
 ---
 title: "When the data outgrows the chart"
-nav: "Scale and precision"
+nav: "How wide a chart can get"
 desc: "The picture is 24 cells wide, a terminal is 80 columns, and a bar has twenty-four steps of resolution. How wide a chart can get before it wraps, how many rows still read, and where the exact numbers go."
 group: limits
 order: 8

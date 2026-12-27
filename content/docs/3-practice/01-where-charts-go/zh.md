@@ -1,6 +1,6 @@
 ---
 title: "同一份数据，放进终端、release notes、issue 和 README"
-nav: "四个去处"
+nav: "同一份数据，四个去处"
 desc: "同一份代码统计落到终端与 CI、release notes、issue、README 四个地方——每处能显示什么、该放什么，以及让两次运行可以比较的口径。"
 group: practice
 order: 1

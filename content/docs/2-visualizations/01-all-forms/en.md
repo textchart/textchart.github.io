@@ -593,7 +593,7 @@ Draw the same fact once. A bar in a table and an SVG chart saying the same thing
 
 ---
 
-## Frequently asked
+## FAQ
 
 ### I just have a list of numbers. Which form do I reach for?
 

@@ -156,7 +156,7 @@ textchart apply stats/code-stats.json --with-source > out/code-stats.txt
 
 走完这四步，你手里是一条半年后还能拿出来比的流水线：口径钉住了，版本钉住了，参数钉住了，数据跟图一起存着。
 
-## FAQ
+## 常见问题
 
 ### 要装 CLI 吗，还是让 agent 画就行？
 

@@ -288,7 +288,7 @@ The grid cell is three cells wide in emoji mode — two for the colour block, on
 
 The emoji version does not replace the character version. The division of labour: the width belongs to the table, the numbers come before the shape, and every colour that can mean two things is named by a legend. In terminals and code blocks, characters still win.
 
-## Frequently asked
+## FAQ
 
 ### Which forms are the same in both modes?
 

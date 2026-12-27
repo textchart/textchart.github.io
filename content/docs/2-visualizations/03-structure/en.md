@@ -306,7 +306,7 @@ draw's structure spec (`n=` nodes, `e=` edges, `b=` boundaries) draws architectu
 
 **Simple structure in characters, complex structure in mermaid.** The value of an ASCII diagram is not that it looks good — it is that it shows up everywhere: a README, an issue, a commit message, a terminal. When should mermaid take over? The day the structure gets past what characters can hold.
 
-## Frequently asked
+## FAQ
 
 ### Box-drawing characters or ASCII art like `+-----+`?
 

@@ -173,7 +173,7 @@ $ textchart apply demos/gonet-code-stats.json --cell
 
 介质决定渲染器，数据文档决定数字。定一次就够：一个文件，四张图，四处的数字来自同一次运行。表格那版的机制在[把图放进表格单元格](/zh/docs/practice/in-a-table/)，把四处串起来的脚本在[每次发布，产出同一张图](/zh/docs/practice/pipeline/)。
 
-## FAQ
+## 常见问题
 
 ### 四个地方要各存一份文件吗？
 

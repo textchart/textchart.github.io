@@ -6,7 +6,7 @@ group: how
 order: 3
 ---
 
-装一个二进制，写一份 JSON，跑一条命令，字符就出来了。三分钟够画完第一张。
+装一个二进制，写一份 JSON，跑一条命令。第一张字符图出来了，三分钟够。
 
 ## 装上
 
@@ -15,7 +15,7 @@ $ cargo install textchart
 $ textchart apply demos/gonet-code-stats.json
 ```
 
-后端是 Rust，crate 就是全部工具：一份 spec 进去，字符出来，一个二进制，不带运行时依赖。当前版本 **v0.5.1**，crates.io、NuGet 工具包、GitHub release 三处都发。
+后端是 Rust，crate 就是全部工具。一个二进制，不带运行时依赖：一份 spec 进去，字符出来。当前版本 **v0.5.1**，crates.io、NuGet 工具包、GitHub release 三处都发。
 
 ## 一份文档长什么样
 
@@ -46,7 +46,7 @@ $ textchart apply --type stacked demos/gonet-code-stats.json   # 换一种形状
 $ cat demos/gonet-code-stats.json | textchart apply -           # 标准输入
 ```
 
-**只用参数。** `textchart <form> [flags]` 把数据写在命令行上，不落文件，事后也不用清理。这是脚本走的路。
+**只用参数。** `textchart <form> [flags]` 把数据写在命令行上，不落文件，事后也不用清理。脚本走这条路。
 
 ```console
 $ textchart bar --item dev=10192 --item test=12841
@@ -61,7 +61,7 @@ $ textchart apply demos/gonet-code-stats.json
 构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%
 ```
 
-三行，一行一条形：图形、精确值、占比。图形右边那个数不是装饰——条形没有刻度，精确值与占比全靠它。
+三行，一行一条形：图形、精确值、占比。条形没有刻度，精确值和占比全靠右边那两列撑着。
 
 同一份数据，换一条命令路，图形完全一样：
 
@@ -105,7 +105,7 @@ $ textchart bar --item 开发=10192 --item 测试=12841 --item 构建=697
 | `--with-source` | 图后面接上它那份 spec，数字不会丢 |
 | `--no-legend` | 不要图例 |
 
-这是九条公共参数。`--type` 不在其中，它只在 `apply` 上有；形式子命令收下 `--type`，只会回一句未知选项。
+`--type` 不在这九条里。它只属于 `apply`；形式子命令收下 `--type`，只会回一句未知选项。
 
 同一个参数在两条路上未必是同一个意思。`--max` 两条路都收：在 `apply` 上它压过文档自带的 `max` 字段，在形式子命令上它就是值轴的上界。`--width` 两边都收，但 `apply` 上文档自带的 `width` 字段压过它。`--height` 只管折线图；四象限的网格大小取自文档的 `width` 与 `height` 字段（默认 15 × 9），不取自参数。
 
@@ -155,7 +155,7 @@ $ echo '{"type":"nope"}' | textchart apply -
 unknown type "nope" — this backend draws: bar, stacked, sparkline, dot, heatmap, pictogram, matrix, gantt, bullet, diverging, funnel, boxplot, line, quadrant
 ```
 
-还有三种拒绝，性质一样——每一次都点名它缺什么：能画哪些形状、缺哪个字段、越过了哪条上限。
+还有三种拒绝，性质一样：每一次都点名自己缺什么——缺哪个字段、越过了哪条上限、版本对不对。
 
 ```console
 $ echo '{"type":"heatmap","levels":5,"rows":[{"label":"a","values":[1]}]}' | textchart apply -
@@ -168,26 +168,26 @@ $ echo '{"spec":"textchart/v2","type":"bar","data":[{"label":"a","value":1}]}' |
 unknown spec version "textchart/v2" (this backend speaks textchart/v1)
 ```
 
-热力图最多四级，因为字形集只有四档——两级共用一个字形，图例就会说谎。
+热力图最多四级：字形集只有四档，再多一级就有两级共用一个字形，图例会说谎。
 
 ## 常见问题
 
 ### 我该用 `apply` 还是直接写参数？
 
-数据在一份 JSON 里、或者要反复跑，就用 `apply`；数据只跑一次、写在脚本里，直接用参数更省事。两条路背后是同一个渲染器，画出来的东西一样。
+数据要反复跑、或者要留一份 JSON 在仓库里，用 `apply`。只跑一次、写在脚本里，直接用参数更省事——不落文件，事后也不用清理。两条路背后是同一个渲染器，画出来的东西一样。
 
 ### 数据怎么传进去？标签里带逗号行不行？
 
-行。参数按**第一个 `=`** 切开，剩下的按逗号切——逗号只在等号右边才是分隔符。
+行。参数按**第一个 `=`**切开，等号右边再按逗号切；逗号只在等号右边才是分隔符，所以标签里带逗号没问题。
 
 ### 为什么 `bar` 不收文件？
 
-因为形状和数据的对应关系在参数名里（`--item`、`--row`、`--task`…）。一份文件能画什么形状由文档的 `type` 决定，那是 `apply` 的活。
+形状和数据的对应关系写在参数名里（`--item`、`--row`、`--task`…），`bar` 收不了文件。文件能画什么形状由文档的 `type` 决定，那是 `apply` 的活。
 
 ### 装在哪？Windows 和 macOS 有吗？
 
-crates.io、NuGet、GitHub release 三处都发同一个二进制。Windows、macOS、Linux 都有构建产物；没有运行时依赖——它不牵包管理器，也不起第二个进程。
+crates.io、NuGet、GitHub release 三处发的是同一个二进制。Windows、macOS、Linux 都有构建产物；没有运行时依赖——它不牵包管理器，也不起第二个进程。
 
 ### 每次画出来的图会不会不一样？
 
-用 CLI 不会：同一份输入，同一张图，一字不差。会让图漂的是「每次让模型现画」，那不是 CLI 的用法。
+不会。用 CLI 画，同一份输入永远是同一张图，一字不差。图会漂的是「每次让模型现画」，那不是 CLI 的用法。

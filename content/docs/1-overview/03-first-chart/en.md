@@ -13,7 +13,7 @@ This is the hands-on page: install, write a document, run it, then the
 flags and the errors. The forms themselves are in the pick page.
 -->
 
-Three minutes: install one binary, write one JSON document, run one command. What comes out is a chart you can paste into a terminal, an issue or a README.
+Install one binary, write one JSON document, run one command. What comes out is a chart you can paste into a terminal, an issue or a README.
 
 ## Install
 
@@ -21,7 +21,7 @@ Three minutes: install one binary, write one JSON document, run one command. Wha
 $ cargo install textchart
 ```
 
-The backend is Rust, and the crate is the whole tool: a spec in, characters out, one binary, **no runtime dependencies**. The current release is v0.5.1 — on crates.io (that command), as a NuGet tool package, and as GitHub release tarballs, so the same binary reaches a CI runner that has no Rust toolchain.
+The backend is Rust, and the crate is the whole tool. One binary, **no runtime dependencies**: a spec goes in, characters come out. The current release is v0.5.1 — on crates.io (that command), as a NuGet tool package, and as GitHub release tarballs, so the same binary reaches a CI runner that has no Rust toolchain.
 
 ## The document
 
@@ -59,7 +59,7 @@ test    ████████████████████████
 package █████░░░░░░░░░░░░░░░░░░░         27   14.4%
 ```
 
-A bar carries no scale, so the exact value and the share travel with it — nothing here has to be read off by eye.
+A bar carries no scale. The exact value and the share travel with the bar, so nothing here has to be read off by eye.
 
 ## The other road: the data on the command line
 
@@ -70,7 +70,7 @@ test    ████████████████████████
 package █████░░░░░░░░░░░░░░░░░░░         27   14.4%
 ```
 
-The same chart, with no file to create and nothing to clean up afterwards — which is the road a script takes. A `-` in place of the file name reads standard input, so the document can arrive from a pipe:
+Same chart, and there is no file to create or clean up afterwards. This is the road a script takes. A `-` in place of the file name reads standard input, so the document can arrive from a pipe:
 
 ```console
 $ cat chart.json | textchart apply -
@@ -85,7 +85,7 @@ unexpected argument "demos/gonet-code-stats.json" — files go through `textchar
 
 ## The options every form shares
 
-Nine of them:
+Nine flags, shared by every form:
 
 | flag | what it does |
 |---|---|
@@ -99,7 +99,7 @@ Nine of them:
 | `--with-source` | the chart, then the spec behind it, so the numbers are never lost |
 | `--no-legend` | leave the legend out |
 
-Not every flag means the same thing on both roads. `--type` belongs to `apply` alone — a form subcommand refuses it — while `--max` is accepted by both, and on `apply` it overrides the document's own `max` field. On `apply`, a document's `width` field beats the flag, and a quadrant grid takes its size from the document's `width` and `height` fields (15 × 9 by default), not from the flags.
+The same flag can mean different things on the two roads. `--type` works on `apply` alone; a form subcommand refuses it. `--max` works on both, and on `apply` it overrides the document's own `max` field. On `apply` a document's `width` field wins over the flag, and a quadrant grid takes its size from the document's `width` and `height` fields (15 × 9 by default) rather than from the flags.
 
 ```console
 $ textchart apply chart.json --with-source
@@ -109,18 +109,31 @@ package █████░░░░░░░░░░░░░░░░░░░
 data: {"spec":"textchart/v1","type":"bar","title":"CI 各阶段耗时（秒）","data":[{"label":"build","value":42.0},{"label":"test","value":118.0},{"label":"package","value":27.0}]}
 ```
 
-Each form has its own data flags, because each form has its own shape: `bar`, `stacked`, `diverging` and `funnel` take `--item LABEL=VALUE`; `pictogram` adds `--unit N`; `bullet` takes `--item LABEL=VALUE,TARGET`; `sparkline` and `line` take `--series NAME=V1,V2,…` (and `line` a `--label NAME`); `dot` takes `--point X,Y`; `heatmap` takes `--row LABEL=V1,V2,…` and `--levels N`; `matrix` takes `--col NAME` and `--row LABEL=STATE,STATE,…`; `gantt` takes `--task LABEL=START,LEN` and `--scale NAME`; `boxplot` takes `--row LABEL=MIN,Q1,MED,Q3,MAX`; `quadrant` takes `--item NAME=X,Y,VALUE` and `--group NAME`.
+Every form reads its data from its own flags:
 
-A flag value splits at the first `=`, so the label is everything before it and may contain commas; where the flag carries several numbers, what follows splits on commas too. `--point X,Y` carries its two numbers without an `=` at all, and `--levels`, `--unit` and `--max` take a bare number.
+| form | data flags |
+|---|---|
+| `bar` `stacked` `diverging` `funnel` | `--item LABEL=VALUE` |
+| `pictogram` | `--item LABEL=VALUE`, `--unit N` |
+| `bullet` | `--item LABEL=VALUE,TARGET` |
+| `sparkline` `line` | `--series NAME=V1,V2,…`, `--label NAME` |
+| `dot` | `--point X,Y` |
+| `heatmap` | `--row LABEL=V1,V2,…`, `--levels N` |
+| `matrix` | `--col NAME`, `--row LABEL=STATE,STATE,…` |
+| `gantt` | `--task LABEL=START,LEN`, `--scale NAME` |
+| `boxplot` | `--row LABEL=MIN,Q1,MED,Q3,MAX` |
+| `quadrant` | `--item NAME=X,Y,VALUE`, `--group NAME` |
 
-Two more commands sit alongside them: `textchart validate <file>` checks a document without drawing it, and `textchart kinds` prints the fourteen names. `textchart --help` lists the whole set, and `textchart bar --help` lists one form's flags.
+A flag value splits at the first `=`. Everything before it is the label, and a label may contain commas; the numbers after it split on commas as well. `--point X,Y` is the exception — it carries two numbers and no `=` at all. `--levels`, `--unit` and `--max` take a bare number.
+
+Two commands sit alongside those flags: `textchart validate <file>` checks a document without drawing it, and `textchart kinds` prints the fourteen names. `textchart --help` lists the whole set, and `textchart bar --help` lists one form's flags.
 
 ```console
 $ textchart validate chart.json
 ok: chart.json is a valid textchart/v1 (bar)
 ```
 
-`--max` is the upper bound of the value axis, and it applies to the flags road as well as the document road:
+`--max` sets the upper bound of the value axis, and it applies to the flags road as well as the document road:
 
 ```console
 $ textchart bar --item build=42 --item test=118 --item package=27 --max 150
@@ -162,9 +175,9 @@ $ echo '{"type":"heatmap","levels":5,"rows":[{"label":"a","values":[1]}]}' | tex
 heatmap levels must be 1..=4 — the glyph set has four shades, and two levels sharing a glyph is a lie
 ```
 
-Every refusal names the thing it needs: the shape it can draw, the field it is missing, or the limit that was crossed.
+Every refusal names what it wants: the shape it can draw, the field it is missing, the limit that was crossed.
 
-**One case is not an error at all.** A gantt entry without a fixed date is not drawn — drawing an undecided date as a decided one is making things up — so the entry is skipped, and the output says how many it skipped. The rest of the chart still comes out.
+**One case is not an error.** A gantt entry with no fixed date is not drawn — drawing an undecided date as a decided one would be making things up — so the entry is skipped and the output says how many it skipped. The rest of the chart still comes out.
 
 ```console
 $ echo '{"type":"gantt","scale":["W1","W2"],"tasks":[{"label":"design","start":0,"len":1},{"label":"third party","start":1,"len":1,"tentative":true}]}' | textchart apply -
@@ -177,7 +190,7 @@ skipped 1 entry without a fixed date
 
 ### A document or flags — which one?
 
-Use the **document** when the data is an artefact you review, share and keep: one JSON that several backends read, and a shape you can change with `--type` without touching the data. Use the **flags** when the chart is a one-off or lives in a script: nothing to create, nothing to clean up.
+Keep the **document** when the data is an artefact you review, share and keep: one JSON that several backends read, and a shape you can change with `--type` without touching the data. The **flags** suit a chart that is a one-off or lives in a script, where there is nothing to create and nothing to clean up.
 
 ### Can I check a document before drawing it?
 

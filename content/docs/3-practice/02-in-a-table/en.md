@@ -13,7 +13,7 @@ Value: the exact rules for what may live in a cell, and the command that draws i
 
 A table is the one place where a chart can be both exact and glanceable — but only if the cell holds the shape and the columns hold the numbers.
 
-Two things make that work: `--cell` gives you a bar that is nothing but the bar, and the table does the aligning, so a two-cell emoji stops being a problem.
+`--cell` gives you a bar that is nothing but the bar, and the table does the aligning, so a two-cell emoji stops being a problem.
 
 ## The cell holds the shape, the columns hold the numbers
 
@@ -32,11 +32,11 @@ That output belongs in a table, one row per line:
 
 | language | lines | share | |
 |---|---|---|---|
-| Go | 18,420 | 55.7% | 🟦🟦🟦🟦⬜⬜⬜⬜ |
-| TypeScript | 9,310 | 28.2% | 🟦🟦⬜⬜⬜⬜⬜⬜ |
-| Shell | 2,740 | 8.3% | 🟦⬜⬜⬜⬜⬜⬜⬜ |
-| Python | 1,610 | 4.9% | 🟦⬜⬜⬜⬜⬜⬜⬜ |
-| docs | 980 | 3.0% | 🟦⬜⬜⬜⬜⬜⬜⬜ |
+| Go | 18,420 | 55.7% | {{cell:cell:repo-langs::0}} |
+| TypeScript | 9,310 | 28.2% | {{cell:cell:repo-langs::1}} |
+| Shell | 2,740 | 8.3% | {{cell:cell:repo-langs::2}} |
+| Python | 1,610 | 4.9% | {{cell:cell:repo-langs::3}} |
+| docs | 980 | 3.0% | {{cell:cell:repo-langs::4}} |
 
 Eight glyphs means one glyph is 12.5% of the row — a bar that shows a share in eighths, with the exact number in the column beside it. The smallest non-zero value still gets one glyph: a share too small to see is still a share.
 
@@ -59,17 +59,17 @@ $ textchart apply demos/repo-langs.json --cell
 | Python | 1,610 | 4.9% | `█░░░░░░░░░░░░░░░` |
 | docs | 980 | 3.0% | `█░░░░░░░░░░░░░░░` |
 
-Block glyphs are one cell each, so they need no table to align them: put them in backticks and they survive a proportional font, a code block, a terminal, a README. That is the whole difference between the two versions — the emoji is prettier in a table, the characters travel anywhere.
+Block glyphs are one cell each, so they need no table to align them. Put them in backticks and they survive a proportional font, a code block, a terminal, a README. The whole difference is this: the emoji is prettier in a table, the characters travel anywhere.
 
 ## Why emoji is the version for tables
 
 The backend measures width in display cells, and an emoji occupies two of them. The same 🟦 is one cell in one terminal and two in another, so a row aligned with spaces leans as soon as one glyph is wider than the next.
 
-Three consequences, and the second one is the design:
+Three rules follow from that width:
 
 - **emoji goes in table cells** — the table does the aligning;
 - **code blocks use the character version**;
-- **an emoji row is label · numbers · shape** — the numbers first, the shape last, so whatever width the shape takes cannot push another column out of line.
+- **an emoji row is label · numbers · shape** — a deliberate layout: the numbers first, the shape last, so whatever width the shape takes cannot push another column out of line.
 
 ```console
 $ textchart apply demos/repo-langs.json --mode emoji
@@ -80,11 +80,15 @@ Python          1,610    4.9% 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜
 docs              980      3% 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜
 ```
 
-The reordering applies to the row-shaped forms the emoji mode redraws — a bar, a pictogram, a bullet, a diverging bar, a funnel. A sparkline keeps its shape in front of its numbers, because its glyphs are one cell wide and there is nothing to misalign; a stacked bar is a single row of glyphs and its numbers live in the legend underneath.
+The reordering applies to the row-shaped forms the emoji mode redraws — a bar, a pictogram, a bullet, a diverging bar, a funnel. A sparkline keeps its shape in front of its numbers, because its glyphs are one cell wide and there is nothing to misalign. A stacked bar is a single row of glyphs, and its numbers live in the legend underneath.
 
-**Colour carries the value, and the legend carries the meaning.** Emoji has no ramp of one hue: the character set goes `·░▒▓█`, light to dark in one colour, while the emoji set is `⬜🟦🟩🟨🟧` — a rainbow, and a rainbow cannot be read as a scale. So a level in emoji *is* a colour, and a colour-blind reader cannot tell 🟩 from 🟥. The rule the backend holds to is that **colour is never the only encoding**. Where a colour can mean more than one thing, the output names it: the stacked bar's legend gives every segment its label, its share and its absolute value; the heatmap's legend gives every level; the pictogram's legend says what one glyph is worth; the matrix legend names the states. Where one colour can only mean one thing — a bar, a bullet, a funnel, a gantt — no legend is needed, because the number beside the shape says what it is. The diverging bar is the one form that encodes the sign twice: 🟦 / 🟥 for colour, and left or right of the zero line for direction.
+**Colour carries the value, and the legend carries the meaning.** Emoji has no ramp of one hue: the character set goes `·░▒▓█`, light to dark in one colour, while the emoji set is `⬜🟦🟩🟨🟧` — a rainbow, and a rainbow cannot be read as a scale. So a level in emoji *is* a colour, and a colour-blind reader cannot tell 🟩 from 🟥.
 
-**Not everything survives the swap.** Of the fourteen forms, thirteen have an emoji version; three of them — the sparkline, the dot plot and the box plot — come out exactly as the character version, because the shape needs height, a small dense mark, or thin lines. The line chart has no emoji version at all: a line is carried by height and box drawing, and emoji has neither.
+The backend holds to one rule: **colour is never the only encoding**. Where a colour can mean more than one thing, the output names it. The stacked bar's legend gives every segment its label, its share and its absolute value; the heatmap's legend gives every level; the pictogram's legend says what one glyph is worth; the matrix legend names the states.
+
+Where one colour can only mean one thing — a bar, a bullet, a funnel, a gantt — no legend is needed, because the number beside the shape says what it is. The diverging bar is the one form that encodes the sign twice: 🟦 / 🟥 for colour, and left or right of the zero line for direction.
+
+**Some forms do not survive the swap.** Of the fourteen forms, thirteen have an emoji version. Three of them — the sparkline, the dot plot and the box plot — come out exactly as the character version, because the shape needs height, a small dense mark, or thin lines. The line chart has no emoji version at all: a line is carried by height and box drawing, and emoji has neither.
 
 ## A column of sparklines
 
@@ -106,7 +110,7 @@ One row per package, the glyph run in its own column, the last value and the ran
 | tun | ▁▂▄▆█▇▅▄▄▃ | 5.9 | 4.8 – 8.4 |
 | e2e | ▁▂▁▄▃▆▅▇▆█ | 10.8 | 9.4 – 10.8 |
 
-A trend column answers "is this package getting slower?" at a glance, and the range column keeps the row from being nothing but a shape. The trend glyphs are the same in emoji mode: there is no emoji sparkline, and there does not need to be.
+A trend column answers "is this package getting slower?" at a glance. The range column keeps the row from being nothing but a shape. The trend glyphs are the same in emoji mode: there is no emoji sparkline, and there does not need to be.
 
 ## When a table cell is the wrong place
 
@@ -117,13 +121,13 @@ A trend column answers "is this package getting slower?" at a glance, and the ra
 - **When the colour carries the meaning and the reader cannot see it.** A diverging bar encodes the sign twice — 🟦 / 🟥 for colour, left or right of the zero line for direction — but a reader who cannot separate red from green still needs the direction spelled out in the label.
 - **When there are more categories than the row has room for.** A stacked bar's legend grows faster than its bar; past five or six categories the legend is longer than the chart.
 
-What you get from all this is a table that survives being read twice: the exact number is in a column, the shape is in the cell, and the two were produced by one command.
+Follow those rules and the table survives being read twice: the exact number is in a column, the shape is in the cell, and one command produced both.
 
 ## FAQ
 
 ### Does `--cell` work for every form?
 
-It gives the bar alone for the row-shaped forms. A sparkline keeps its shape and its numbers, and a heatmap and a matrix keep the legend that names their glyphs — a glyph with no legend entry is a glyph nobody can read. `textchart <form> --help` lists what each form takes.
+It gives a bar on its own: the labels, the numbers and the legend are dropped, and what is left is the bar, sixteen cells wide. Other forms come out as they are: a sparkline keeps its shape and its numbers, and a heatmap and a matrix keep the legend that names their glyphs — a glyph with no legend entry is a glyph nobody can read. `textchart <form> --help` lists what each form takes.
 
 ### Why is the emoji bar eight glyphs and the character bar sixteen cells?
 
@@ -139,4 +143,4 @@ Yes — a GitHub table pads every cell to the column width, which is exactly wha
 
 ### Which forms have no emoji version?
 
-The line chart: a line is carried by height and box drawing, and emoji has neither. The sparkline, the dot plot and the box plot have an emoji version that is identical to the character one.
+The line chart is the only form with no emoji version: a line is carried by height and box drawing, and emoji has neither. The sparkline, the dot plot and the box plot have an emoji version, and it comes out identical to the character one.

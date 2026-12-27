@@ -1,7 +1,7 @@
 ---
 title: "One JSON document draws as characters or SVG"
 nav: "One JSON, characters or SVG"
-desc: "textchart/v1 is one JSON document that several backends read: the characters you see in a terminal, and the SVG behind a draw link. Which of the fourteen forms survive the trip, and what `?d=` really carries."
+desc: "textchart/v1 is one JSON document that several backends read: the characters you see in a terminal, and the SVG behind a draw link. Which of the fourteen forms survive, and what `?d=` carries."
 group: limits
 order: 7
 ---
@@ -11,7 +11,7 @@ order: 7
 价值：讲清 spec 一份、两个后端各自的读法、能转的和不能转的、d= 就是数据这件事。
 -->
 
-`textchart/v1` is one JSON document, and more than one thing can draw it. The document is the data; a renderer is a choice. That is the whole arrangement — and it is why the same file gives you characters in a terminal and SVG in a release note without being written twice.
+`textchart/v1` is one JSON document, and more than one thing can draw it. The document is the data; the renderer is a choice. The same file gives you characters in a terminal and SVG in a release note, written once.
 
 ## The document
 
@@ -29,11 +29,11 @@ order: 7
 ```
 
 - `spec` — the version. Optional; when present it must be `textchart/v1`.
-- `type` — the shape. Required. It is what tells each backend what to draw.
+- `type` — the shape. Required. It tells each backend which shape to draw.
 - `title` — a caption. Optional; backends that draw a title use it.
 - `data` — the numbers, in the shape the `type` expects: `data` for a bar, `series` for a sparkline, `points` for a dot plot, `rows` for a heatmap, and so on.
 
-A backend refuses what it cannot honour, by name, instead of guessing — with `spec.json` holding `{"spec":"textchart/v1","type":"nope"}` and `badver.json` holding `{"spec":"textchart/v2","type":"bar","data":[]}`:
+A backend refuses what it cannot honour, by name, instead of guessing. With `spec.json` holding `{"spec":"textchart/v1","type":"nope"}` and `badver.json` holding `{"spec":"textchart/v2","type":"bar","data":[]}`:
 
 ```console
 $ textchart validate demos/gonet-code-stats.json
@@ -65,7 +65,7 @@ $ textchart apply demos/gonet-code-stats.json
 构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%
 ```
 
-**The SVG side.** The same document, as the `d=` parameter of a draw URL — and that is where the relationship stops being an analogy. `?d=` is not a rendering of the document, it *is* the document:
+**The SVG side.** The same document, as the `d=` parameter of a draw URL. Here the two sides stop being analogous: `?d=` is not a rendering of the document. It is the document.
 
 ```text
 https://x-cmd.com/draw?type=bar&d=<URL-encoded JSON>
@@ -79,13 +79,13 @@ The same data, drawn twice:
 
 > Data: {{datalink:gonet-code-stats}}
 
-One thing to know before you publish a URL: **a hosted URL is public**. Putting the data in a URL puts it on the internet, which is rule 10 of the rules page — sensitive data gets rendered locally, never linked.
+**A hosted URL is public.** Putting the data in a URL puts it on the internet, which is rule 10 of the rules page — render sensitive data locally, never link it.
 
 ## The relationship is a profile, not ownership
 
-Neither side contains the other. draw draws SVG for the shapes that only make sense on a canvas; textchart draws characters for the shapes draw has no type for. So the data half of `textchart/v1` is a restricted profile of draw's payload, and the extension half covers what draw cannot draw at all.
+Neither side contains the other. draw draws SVG for the shapes that only make sense on a canvas; textchart draws characters for the shapes draw has no type for. The data half of `textchart/v1` is a restricted profile of draw's payload, and the extension half covers what draw cannot draw at all.
 
-Neither owns the spec. What the spec owns is the **document**: one `type`, one set of numbers, read by every backend that speaks it.
+The spec is owned by neither side. It describes one **document**: one `type`, one set of numbers, read by every backend that speaks it.
 
 ## The four forms that survive the trip
 
@@ -98,19 +98,19 @@ These four use draw's own shapes, so they turn into a draw link with a one-line 
 | `sparkline` | `line` | draw's line wants x labels; without them, the numbers stand in |
 | `dot` | `scatter` | the same |
 
-The translation is not an identity: `stacked` becomes a pie on draw's side, and draw's line wants x labels the spec may not have. The line chart (`line`) is a member of the same family as `sparkline` and lands on draw as a line too — with the same requirement for x-axis labels. Leave them out and draw answers with an error rather than a guess:
+The translation is not an identity. `stacked` comes out as a pie, and `sparkline` as a line that wants x labels. The line chart (`line`) sits in the same family as `sparkline` and lands on draw as a line too, with the same requirement. Leave the labels out and draw answers with an error rather than a guess:
 
 ```text
 "labels" must be a non-empty array of x-axis labels
 ```
 
-So a sparkline document that wants an SVG counterpart carries a `labels` array (the site fills in the point numbers when it has to).
+A sparkline document that wants an SVG counterpart carries a `labels` array. Leave the array out and the site fills in the sequence numbers instead.
 
 ## The nine that have no counterpart
 
 `heatmap` `pictogram` `matrix` `gantt` `bullet` `diverging` `funnel` `boxplot` `quadrant`
 
-draw has no type for these, so they are the extension half of the spec — and **characters are their only road out**. A heatmap in a terminal, a gantt in a commit message, a matrix in an issue comment: none of them can become an SVG link, because the shape does not exist on the other side. That is not a gap to be closed; it is the reason the character backend exists at all.
+draw has no type for these, so they are the extension half of the spec, and **characters are their only road out**. A heatmap in a terminal, a gantt in a commit message, a matrix in an issue comment — none of them can become an SVG link, because the shape does not exist on the other side. The character backend exists for exactly these shapes.
 
 ## Both sides in one file
 
@@ -158,7 +158,7 @@ quadrant
 
 ### Do textchart and draw compete?
 
-No, and neither one owns the spec. The data half of `textchart/v1` is a restricted profile of draw's payload; the extension half covers the shapes draw has no type for. The document is the shared thing.
+No. They draw different shapes, and the document is what they share — one `type`, one set of numbers, read by every backend that speaks it.
 
 ### Which of the fourteen forms can become a draw link?
 
@@ -178,4 +178,4 @@ No. [x-cmd.com/draw](https://x-cmd.com/draw) takes the document and returns the 
 
 ## The one line to remember
 
-The document is the data; the renderer is a choice. Write the JSON once — characters where nothing can render, SVG where something can.
+Write the JSON once. Characters where nothing can render, SVG where something can.

@@ -11,7 +11,7 @@ order: 8
 价值：讲清宽度的真实构成、行的上限、精度怎么算、精度怎么买回来、什么时候改成表格。
 -->
 
-A character chart has a fixed amount of room. The picture is 24 cells wide by default, a terminal is 80 columns, and every bar is a whole number of cells. Past that, the chart stops being a shape and becomes a wall — and the numbers stop being readable. Here is how the room is spent, and what to do when the data no longer fits.
+A character chart gets a fixed amount of room: 24 cells for the picture by default, 80 columns for the terminal, and a whole number of cells for every bar. The room runs out before the data does, so width, height and precision each have a limit you can measure.
 
 ## The picture is 24 cells wide
 
@@ -24,7 +24,9 @@ $ textchart apply demos/gonet-code-stats.json --width 40
 构建 ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%
 ```
 
-Two forms have their own defaults: the line chart takes **40** cells, because a line needs room to be a line, and `--cell` takes **16** cells — eight emoji — because a table cell is narrow.
+The line chart takes **40** cells. A line needs room to be a line, and `textchart line` keeps that width even when you pass `--width`.
+
+`--cell` narrows the area to **16** cells — eight emoji — because a table cell is narrow.
 
 ## A bar row is 48 columns, not 24
 
@@ -45,26 +47,26 @@ $ textchart bar --item "一个非常长的标签它占掉了非常多的终端�
 b                                                ████████████████████░░░░        100   45.5%
 ```
 
-The backend enforces no threshold here: it neither wraps nor truncates. It prints the row and lets the terminal decide. So the label is part of the budget — a long label is the first thing to shorten, not the bar.
+The backend sets no threshold here. It neither wraps nor truncates: it prints the row and lets the terminal decide. So the label is part of the budget — shorten a long label before you shorten the bar.
 
 ## How many rows still read
 
-The number of values is not the width of a bar: twenty items are twenty lines, and twenty lines are not wide. The terminal scrolls them; a log file keeps them.
+A count of values does not make a bar wider. Twenty items are twenty lines, and twenty lines fit an 80-column terminal easily — the terminal scrolls them, a log file keeps them.
 
-What the count does hit is the moment the picture stops being a picture:
+The count has one limit of its own: the point where the picture stops being a picture.
 
-- **Ten values fit; twenty start wrapping, scrolling, getting cut off.**
-- **A bar stops helping past about a dozen rows.** Past that, the reader is scrolling a list of numbers that could have been a table.
-- **A dot plot breaks past about twenty points.** The grid is 24 columns by 8 rows, so more points than that turn the picture into a mosaic.
-- **A quadrant grid is 15 × 9 by default** — 135 cells. Past roughly twenty items the labels and the dots fight each other for the same space.
+- Ten values fit. Twenty start wrapping, scrolling, getting cut off.
+- **A bar stops helping past about a dozen rows.** Past that, the reader scrolls a list of numbers that could have been a table.
+- A dot plot breaks past about twenty points. Its grid is 24 columns by 8 rows, so more points than that and the picture becomes a mosaic.
+- **A quadrant grid is 15 × 9 by default** — 135 cells. Past roughly twenty items the labels and the dots fight for the same space.
 
 ## Where the count becomes the width
 
 Some forms print one glyph per value, and then the count *is* the width:
 
-- a sparkline prints one glyph per point;
-- a heatmap and a matrix print one cell per column;
-- a stacked bar is a single row as wide as its categories.
+- A sparkline prints one glyph per point.
+- A heatmap and a matrix print one cell per column.
+- A stacked bar is a single row as wide as its categories.
 
 ```console
 $ textchart sparkline --series "x=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30"
@@ -83,13 +85,13 @@ $ textchart apply demos/ci-duration.json
 legend: · 0 · ░ 1 · ▒ 2 · ▓ 3 · █ 4
 ```
 
-A heatmap's width is fixed by the data, not by `--width`: the number of columns is the number of values in a row. That is also why a heatmap row belongs in **one** table cell — the glyphs are the cell boundaries, and the table's rules would cut the picture into confetti.
+A heatmap's width comes from the data, not from `--width`: the number of columns is the number of values in a row. That is also why a heatmap row belongs in **one** table cell — the glyphs are the cell boundaries, and the table's rules would cut the picture into confetti.
 
 ## Precision: twenty-four steps
 
 The bar's cell count is `round(value / max × 24)`, with one rule on top: a non-zero value always takes at least one cell, and a zero takes none.
 
-Two consequences follow, and they are the reason a bar always ships with its numbers:
+Two things follow, and both are why a bar always ships with its numbers:
 
 1. **The bar has twenty-four steps** — about four percent of the maximum each. Two values that differ by less than that draw the same length of bar.
 2. **Everything below about six percent of the maximum lands on the same single cell.** Only the printed number separates them.
@@ -120,7 +122,7 @@ $ textchart apply demos/gonet-code-stats.json --max 20000
 构建 █░░░░░░░░░░░░░░░░░░░░░░░        697    2.9%
 ```
 
-**Buy more cells.** `--width N` buys resolution directly: the same three values on a 40-cell bar separate `beta` from `gamma`, because the small value now gets two cells and not one.
+**Buy more cells.** `--width N` buys resolution directly: the same three values on a 40-cell bar separate `beta` from `gamma`, because the small value now gets two cells instead of one.
 
 ```console
 $ textchart bar --item alpha=120 --item beta=5 --item gamma=3 --width 40
@@ -131,9 +133,9 @@ gamma █░░░░░░░░░░░░░░░░░░░░░░░�
 
 ## When to use a table instead
 
-Past about a dozen rows, a table wins — and it wins on precision, not just on length: a table has no resolution limit, so every value is exact and every value is quotable.
+Past about a dozen rows, a table wins on precision as much as on length: a table has no resolution limit, so every value is exact and every value is quotable.
 
-The form that keeps both is the one the whole site is built around: **the table carries the exact values, one cell carries the proportion.** The document sets `"basis": "total"`, so the bar is the share of the whole rather than of the largest row, and `--cell` prints the bar glyphs alone:
+One form keeps both: **the table carries the exact values, one cell carries the proportion.** The document sets `"basis": "total"`, so the bar is the share of the whole rather than of the largest row, and `--cell` prints the bar glyphs alone:
 
 | Language | Lines | Share | |
 |---|---|---|---|
@@ -145,7 +147,7 @@ The form that keeps both is the one the whole site is built around: **the table 
 
 Data: {{datalink:repo-langs}}
 
-Ten rows of this, in a terminal, a README or an issue comment — the table does the aligning, the numbers stay exact, and the reader gets the shape for free.
+Ten rows of this in a terminal, a README, or an issue comment: the table does the aligning, the numbers stay exact, and the reader still gets the shape.
 
 ## FAQ
 
@@ -169,6 +171,6 @@ No. A heatmap prints one cell per value, so its width is the number of values in
 
 When the reader needs to read a value off the picture, zoom, or hover — the three things a character chart cannot do. [When to switch from characters to SVG](/docs/limits/when-to-use-svg/) has the full comparison.
 
-## The one line to remember
+## The short answer
 
-The picture is 24 cells wide and the numbers are the point. When the values no longer fit, widen the bar, print the number — or stop drawing and make a table.
+The numbers are the point; the shape is only a hint. When the values no longer fit: widen the bar, print the number, or stop drawing and make a table.

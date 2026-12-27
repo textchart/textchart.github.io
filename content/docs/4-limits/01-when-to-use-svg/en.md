@@ -1,7 +1,7 @@
 ---
 title: "When to switch from characters to SVG"
 nav: "When to switch to SVG"
-desc: "A character chart is lossy, has no scale to read a value off, and outgrows an 80-column terminal. What each limit costs, when it is time to switch, and what to switch to."
+desc: "A character chart is lossy, has no scale to read a value off, and outgrows an 80-column terminal. What each limit costs, when to switch, and what to switch to."
 group: limits
 order: 6
 ---
@@ -11,13 +11,15 @@ order: 6
 价值：讲清三条硬伤各自的代价、什么时候真该换、换成什么；最后给判断顺序。
 -->
 
-Some data does not belong in a character chart. Not because the backend drew it badly — because characters cannot carry a scale, cannot give the number back, and do not grow past the width of a terminal. Three reasons, and what to use in each case.
+Three things a character chart cannot do: give the number back, put a scale on the axis, and grow past the width of a terminal. Each one costs something, and each one has an exit. None of them is the backend drawing badly — they come from what a character is.
+
+Characters are the only graphic that survives a terminal, a log, a diff. On a README or a release note the same document can become an SVG, with a scale, a hover, and the number itself.
 
 ## Reason one: it is lossy
 
-`🟦🟦🟦⬜⬜⬜⬜⬜⬜⬜` does not decode back into 32%. The shape carries a proportion and nothing else: it does not say how wide the drawn area was, what the maximum was, or what the unit was, so no arithmetic turns the glyphs back into the number.
+`🟦🟦🟦⬜⬜⬜⬜⬜⬜⬜` does not decode back into 32%. The glyphs carry a proportion and nothing else: not how wide the drawn area was, not what the maximum was, not what the unit was. So no arithmetic turns them back into the number.
 
-So every drawing needs its exact values beside it, or a link that gets you the data. The backend does the first by default — a bar prints the value and the share as columns of their own, a sparkline prints the last value and the range — and `--with-source` appends the document, so the numbers are never only in the picture:
+Every drawing needs its exact values beside it, or a link that gets you the data. The backend prints the values by default — a bar carries the value and the share as columns of their own, a sparkline carries the last value and the range — and `--with-source` appends the document, so the numbers are never only in the picture:
 
 ```console
 $ textchart apply demos/gonet-code-stats.json --with-source
@@ -27,15 +29,13 @@ $ textchart apply demos/gonet-code-stats.json --with-source
 data: {"spec":"textchart/v1","type":"bar","title":"gonet 代码统计 —— v0.6.0","data":[{"label":"开发","value":10192.0},{"label":"测试","value":12841.0},{"label":"构建","value":697.0}]}
 ```
 
-**If you cannot do that, do not use a character chart** — that is not a chart that saves effort, it is a chart that lies. It is rule 4 of the rules page: the exact value needs its own column.
+**If you cannot do that, do not use a character chart** — the effort you save is the reader's trust you spend. It is rule 4 of the rules page: the exact value needs its own column.
 
-**When to switch:** when the number has to be quoted, compared, summed or checked by something other than a human eye, stop drawing and tabulate. A table has no resolution problem at all — the value *is* the cell. When the page renders SVG, an SVG chart puts the number on the axis, where it can be read off directly.
+When the number has to be quoted, compared, summed or checked by something other than a human eye, stop drawing and tabulate. A table has no resolution problem at all — the value *is* the cell. When the page renders SVG, an SVG chart puts the number on the axis, where it can be read off directly.
 
 ## Reason two: no scale, no interaction
 
-A bar has no axis. A dot plot has no zoom. A heatmap cannot tell you the exact value of one cell.
-
-The mechanism is that the drawn area carries position, not measurement. A bar's value axis *is* the printed column beside it, so there is no second reading of the bar. A dot plot draws a fixed grid — 24 columns by 8 rows — and prints only the ends of each range: the x minimum and maximum under the axis, the y minimum and maximum beside it. There is no tick per unit, no way to zoom, nothing to hover. A heatmap has at most four levels, because the glyph set has four shades, and the legend names the levels rather than the values.
+The drawn area carries position, not measurement. A bar's value axis *is* the printed column beside it, so there is no second reading of the bar. A dot plot draws a fixed grid — 24 columns by 8 rows — and prints only the ends of each range: the x minimum and maximum under the axis, the y minimum and maximum beside it. There is no tick per unit, no way to zoom, nothing to hover. A heatmap has at most four levels, because the glyph set has four shades, and the legend names the levels rather than the values.
 
 ```console
 $ textchart apply demos/review-scatter.json
@@ -55,19 +55,26 @@ When a reader asks "at which minute did this line jump?", a character chart cann
 
 ## Reason three: the picture outgrows the screen
 
-The width is fixed: a terminal is 80 columns, a log line is a few characters wide. Ten values fit. Twenty start wrapping, scrolling, getting cut off.
+The width is fixed: a terminal is 80 columns, a log line is a few characters wide. The backend enforces no threshold of its own — it neither wraps nor truncates — so what is actually fixed is this.
 
-The backend enforces no such threshold — it neither wraps nor truncates — so the fixed parts are these. The drawn area is 24 cells wide by default, and `--width N` changes it. A bar row is not 24 columns: it is the label, then the 24-cell bar, then a 10-column value, then a 7-column share, so the three rows in the example are 48 columns each and an 80-column terminal takes them without complaint. A wider label or a longer number pushes the row past the edge, and then the terminal wraps it. The count of values is not the width of a bar either: twenty items are twenty lines. The count does drive the width in the forms that print one glyph per value — a sparkline prints one glyph per point, a heatmap and a matrix print one cell per column, a stacked bar is a single row as wide as its categories.
+The drawn area is 24 cells wide by default, and `--width N` changes it. A bar row is not 24 columns: it is the label, then the 24-cell bar, then a 10-column value, then a 7-column share, so a row in the example is 48 columns and an 80-column terminal takes it without complaint. A wider label or a longer number pushes the row past the edge, and then the terminal wraps it.
 
-What twenty values do hit is the resolution of the bar. The drawn area carries twenty-four steps of about four percent of the maximum, so values that differ by less than that draw the same length of bar, and the printed number is the only thing that separates them. [Scale and precision](/docs/limits/scale-and-precision/) works the arithmetic out, including what `--width` buys and when a table takes over.
+The count of values is not the width of a bar: twenty items are twenty lines, and twenty lines are not wide. The count does drive the width in the forms that print one glyph per value — a sparkline prints one glyph per point, a heatmap and a matrix print one cell per column, a stacked bar is as wide as its categories.
 
-**When to switch:** a table for tens of rows; `--width N` when the terminal has the columns; a narrower question when the data itself is wide; SVG where the page can render it.
+What twenty values do hit is the resolution of the bar. A non-zero value takes at least one cell, so the drawn area carries twenty-four steps of about four percent of the maximum, and everything below six percent of the maximum lands in the same cell — the printed number is the only thing that separates them. Emoji mode spends two cells per glyph, which leaves twelve glyphs and doubles the smallest step.
+
+[Scale and precision](/docs/limits/scale-and-precision/) works the arithmetic out, including what `--width` buys and when a table takes over.
+
+Four exits:
+
+- tens of rows — a table
+- a terminal with columns to spare — `--width N`
+- a question that is itself too wide — a narrower question
+- a page that can render — SVG
 
 ## Where it is the only option: the medium has no renderer
 
 Terminal output, logs, git diffs, plain-text mail, CI output, commit messages — there, SVG is not "a bit slower", it is **unreachable**: the link breaks, the diff comes out as binary noise. A PNG pasted into a terminal is a wall of bytes; a character chart is the whole payload, and it survives being copied, grepped and diffed.
-
-That is the one place a character chart belongs.
 
 ## Where to use something else
 
@@ -79,16 +86,13 @@ That is the one place a character chart belongs.
 | Tens of rows | a table, not a chart |
 | Terminal / log / diff / mail / CI | characters (textchart) |
 
-The split is decided by the medium, not by taste: SVG where the page will render it, characters where nothing will.
+The medium decides the split, not your taste. SVG where the page will render it, characters where nothing will.
 
-## The better option: draw
+## Two exits from one document
 
-[draw](https://x-cmd.com/draw) reads **the same data document** — `?d=` is the data itself — and gives you SVG (or PNG with `&format=png`, or an explore mode at `/draw/explore?…` where you can change the numbers).
+[draw](https://x-cmd.com/draw) reads **the same data document** — `?d=` is the data itself — and gives you SVG, a PNG with `&format=png`, or a larger chart with `scale=1–3`. Its explore mode at `/draw/explore?…` takes the same parameters and redraws the moment you change a number.
 
-- Repository: [x-cmd/draw](https://github.com/x-cmd/draw)
-- Its skill carries the full list of chart types and parameters
-
-So textchart and draw are **not either/or**: one data document, two exits. Characters in the terminal, SVG in the release notes, and the numbers agree because they read the same document.
+textchart and draw are **not either/or**: one data document, two exits. Characters in the terminal, SVG in the release notes, and the numbers agree because they read the same document.
 
 ```console
 $ textchart apply demos/gonet-code-stats.json
@@ -161,6 +165,4 @@ No. `d=` is the data, so the link is reversible and the URL is public. Render se
 
 ## The one line to remember
 
-A character chart is not a cheap substitute for SVG. It is the answer for a
-**different medium**. Look at the medium first, then pick the renderer — get
-that order wrong and neither one comes out right.
+Look at the medium first, then pick the renderer. Get that order wrong and neither one comes out right. A character chart is not a cheap substitute for an SVG — it is the answer for a different medium.

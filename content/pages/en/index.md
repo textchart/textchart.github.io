@@ -27,9 +27,9 @@ desc: "An SVG chart needs a renderer and a network; CI output, commit messages a
   <div class="point"><span class="ic">▚</span>No renderer, no network, no image — the output is text, so it diffs, it greps, and it goes straight into a commit message.</div>
 </div>
 
-textchart draws data as characters, in the medium that CI output, commit messages and plain-text mail actually have. It is written for engineers who want a chart where no renderer can run — a release note, a CI log, a diff — and for agents that have to draw one offline.
+textchart draws data as characters, for the places where no renderer can run: a release note, a CI log, a diff, a commit message. Engineers use it to put a chart where a picture cannot go. Agents use it to draw one offline.
 
-The CLI is optional. Most of the time an agent that reads the [skill](/skills/textchart/) has the rules and the output is text, so it can draw these itself; the binary exists for the cases where a model is not in the loop.
+You do not need the binary. The output is text, so an agent that reads the [skill](/skills/textchart/) can draw these itself. The binary is for the cases a model cannot cover.
 
 ## All of these are characters
 
@@ -148,8 +148,8 @@ build █░░░░░░░░░░░░░░░░░░░░░░░  
 
 The other path takes a document: `textchart apply demos/gonet-code-stats.json` draws the shape the document asks for, `--type bar` forces another one, and `-` reads standard input. `textchart kinds` lists the fourteen forms; `textchart validate <file>` checks a document without drawing it.
 
-> One binary, no runtime dependencies. The current release is v0.5.0, on [crates.io](https://crates.io/crates/textchart), as a NuGet tool package and as GitHub release tarballs.
+> One binary, no runtime dependencies. The current release is v0.5.1, on [crates.io](https://crates.io/crates/textchart), as a NuGet tool package and as GitHub release tarballs.
 
-And you do not have to install anything: an agent that reads the [skill](/skills/textchart/) can draw these itself, because the output is text. The CLI earns its place in the three cases the skill cannot cover — the same chart every time, numbers that arrive from a pipeline (CI, a release script, a cron job), and one document that several backends read.
+The binary earns its place in three cases the skill cannot cover: the same chart every time, numbers that arrive from a pipeline (CI, a release script, a cron job), and one document that several backends read.
 
 ## The docs

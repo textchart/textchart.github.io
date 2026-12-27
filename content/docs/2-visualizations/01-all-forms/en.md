@@ -1,14 +1,14 @@
 ---
 title: "Fourteen charts, all in one place"
 nav: "All fourteen, with real output"
-desc: "Pick a chart by the shape of your data. Fourteen forms — a ranking, a composition, a trend, a relation, a spread, a plan, a target — each with the real output of the binary, the rules the backend obeys, and the case where you should not use it."
+desc: "Pick a chart by the shape of your data. Fourteen forms — a ranking, a composition, a trend, a relation, a spread, a plan, a target — each with the real output, the rules the backend obeys, and the case where you should not use it."
 group: how
 order: 1
 ---
 
 <!--
 读者画像：初级=手里有一组数，想知道能画成什么样；高级=要给 agent 选形式。
-价值：按"手里是什么数据"选，不用背 API。
+价值：按"手里是什么数据"选，不用背 14 个形式。
 目标：读者下次拿到数据能立刻挑出一种形式。
 
 This is the first article: textchart — drawing with characters.
@@ -16,7 +16,9 @@ The same forms in emoji are in the second: emojichart. ASCII structure
 diagrams have their own: ascii-diagram.
 -->
 
-Pick the wrong shape and the chart stops carrying the point. Pick by the shape of the data — a few numbers to rank, one whole made of parts, a series over time — and the reader gets it in one glance. Below are the fourteen forms the backend draws: for each one, the data it takes, the output it really prints, and the case where you should not use it.
+Pick the wrong shape and the chart stops carrying the point. Pick by the shape of the data — a few numbers to rank, one whole made of parts, a series over time — and the reader gets it in one glance.
+
+The backend draws fourteen forms, and all fourteen are on this page: the data each one takes, the output it really prints, and the case where you should not use it.
 
 Every block of output on this page came out of the binary. The site build re-runs the backend and diffs the result against a snapshot, so what you see is what `textchart` draws today.
 
@@ -83,7 +85,7 @@ Every block of output on this page came out of the binary. The site build re-run
 
 ## Two ways in: a document, or flags
 
-**The document says what to draw; the flags say how to hand it over.** The CLI has two paths and one renderer behind them.
+**The document says what to draw; the flags say where the data comes from.** The CLI has two paths and one renderer behind them.
 
 ```console
 $ textchart apply demos/gonet-code-stats.json            # the document's "type" picks the shape
@@ -166,8 +168,6 @@ test ████████████████████████   
 
 {{fig:repo-langs}}
 
-**Take away**: the number on the right of the bar is not decoration — it is the only exact information in the chart.
-
 ---
 
 ## One whole made of parts
@@ -200,6 +200,8 @@ legend: █ dev 42.9% 10,192 · ▓ test 54.1% 12,841 · ▒ build 2.9% 697
 
 ## A series over time
 
+A trend belongs in a column, not in a whole chart. A sparkline compresses a series into one row of glyphs you can drop into a table — one row per object, one column per trend, so the reader compares eight trends side by side instead of flipping between eight charts.
+
 **The data**: one value per point, in order. The order is the message.
 
 {{fig:build-times}}
@@ -213,8 +215,6 @@ join ▁▃▄▃▆▄█▆        5.8  [4.1 – 6.4]
 
 **What it draws**: one glyph per point, `▁▂▃▄▅▆▇█` — eight levels of height.
 
-**Why it is worth a row of its own**: a trend would otherwise take a whole chart; a sparkline turns it into **one column of a table** — one row per object, one column per trend, so a reader compares eight lines side by side instead of flipping between eight charts.
-
 **Rules**: the block glyphs are monospaced, so they are safe in a code block; it shows a shape only, so **the numbers get their own column** (the output carries the last value and the range `[min – max]`; the middle values are in the source document). Eight to sixteen points is a reading guideline, not a limit in the backend — it draws as many points as it is given, one glyph each.
 
 **Do not use when**: fewer than four points (the shape is noise), or the points are not a continuous process (do not connect discrete data).
@@ -223,11 +223,11 @@ join ▁▃▄▃▆▄█▆        5.8  [4.1 – 6.4]
 
 {{fig:test-duration}}
 
-**Take away**: one column of sparklines is worth a stack of line charts.
-
 ---
 
 ## How two measures relate
+
+**Discrete data is not connected.** A line is a claim: drawing one between points says something the data does not say (a slope is information). With no claim to make, draw points. And once the lines are gone, the few verticals still look like data — so keep the axis line thin.
 
 **The data**: pairs. Two numbers per row, no order between the rows.
 
@@ -251,15 +251,11 @@ $ textchart dot --point 1,12 --point 4,55 --point 6,78
 
 **What it draws**: one `●` per pair, on two axes, and nothing joins them.
 
-**Rules**: **discrete data is not connected**. Drawing a line between points says something the data does not say (a slope is information). And once the lines are gone, the few verticals still look like data — so keep the axis line thin.
-
 **Do not use when**: the data is continuous (then it wants a line).
 
 **A real case**: PR size against review time — big changes take longer to review, obviously, but only the scatter shows how many are exceptions.
 
 {{fig:review-scatter}}
-
-**Take away**: a line is a claim. With no claim to make, draw points.
 
 ---
 
@@ -299,13 +295,9 @@ heatmap levels must be 1..=4 — the glyph set has four shades, and two levels s
 
 {{fig:ci-duration}}
 
-**Take away**: a heatmap is for seeing the shape. If the reader wants numbers, give them a table.
-
 ---
 
 ## A count
-
-**The data**: how many of something. The unit is what one glyph is worth.
 
 {{fig:release-cadence}}
 
@@ -318,21 +310,19 @@ tue ████         41
 legend: 1 █ = 10
 ```
 
-**What it draws**: one glyph per fixed amount, with the count printed at the end of the row.
+One glyph stands for a fixed amount, and the exact count is printed at the end of the row. **The legend is mandatory** — it reads `legend: 1 █ = 10`, and without it the reader cannot tell what a glyph is worth. The unit is a round number near `max / 8` (1, 2, 5, or 10 times a power of ten), so the longest row lands on about eight glyphs unless `--unit` says otherwise, and a row is capped at 24 glyphs. A value below half a unit rounds down to no glyph at all, which is why the exact count sits at the end of the row.
 
-**Rules**: **the legend is mandatory**, otherwise the reader cannot tell what a glyph is worth — it reads `legend: 1 █ = 10`. The unit is a round number near `max / 8`, so the longest row lands on about eight glyphs unless `--unit` says otherwise, and a row is capped at 24 glyphs. A value below half a unit rounds down to no glyph at all, which is why the exact count sits at the end of the row.
+Do not use when: the values are wildly different (a few of them blow the row up), or the reader wants a proportion rather than a count.
 
-**Do not use when**: the values are wildly different (a few of them blow the row up), or the reader wants a proportion rather than a count.
-
-**A real case**: a week of commit rhythm in an issue — "busy Monday, nothing at the weekend" says more than "recently active".
+A week of commit rhythm pasted into an issue — "busy Monday, nothing at the weekend" says more than "recently active".
 
 {{fig:weekly-commits}}
-
-**Take away**: a pictogram gives a feeling of "roughly this many". The exact number goes elsewhere.
 
 ---
 
 ## Who supports what
+
+The one thing the matrix version buys you is the symbol: a platform nobody supports is a hole in the grid.
 
 **The data**: rows of things, columns of contexts, and a state per cell.
 
@@ -349,19 +339,19 @@ legend: ✓ ok · ▲ warn · ✗ no
 
 **What it draws**: one state glyph per cell, with the column names across the top.
 
-**Rules**: the states are `✓ ok · ▲ warn · ✗ no`, and the legend prints all three — **colour is never the only encoding**, so the symbol carries the state and the colour only repeats it. A row must carry exactly as many states as there are columns; the backend refuses a mismatch rather than padding it.
+The states are `✓ ok · ▲ warn · ✗ no`, and the legend prints all three — **colour is never the only encoding**, so the symbol carries the state and the colour only repeats it. Do not colour the matrix. A row must carry exactly as many states as there are columns; the backend refuses a mismatch rather than padding it.
 
-**Do not use when**: hardly ever — but remind yourself: **this should be a table, not a chart.**
+Do not use when: hardly ever — but remind yourself that this should have been a table all along.
 
-**A real case**: the support matrix pasted in an issue — one symbol per cell, and the missing platform shows up at a glance.
+The support matrix pasted in an issue — one symbol per cell, and the missing platform shows up at a glance.
 
 {{fig:support-matrix}}
-
-**Take away**: a matrix is a table in disguise. Do not colour it.
 
 ---
 
 ## A plan
+
+**An entry without a fixed date is not drawn.** Drawing an undecided date as a decided one is making things up. Mark such an entry `"tentative": true` in the document, and the backend skips it and says how many it skipped.
 
 **The data**: tasks, where each one starts, and how long it runs.
 
@@ -378,7 +368,7 @@ dev        ███ ███
 
 **What it draws**: one row per task, one block per time slot, under a scale header.
 
-**Rules**: the scale header and the bars share one cell width — three cells per scale unit, one space between them — or the ticks drift off; **an entry without a fixed date is not drawn** — drawing an undecided date as a decided one is making things up. Mark such an entry `"tentative": true` in the document, and the backend skips it and says how many it skipped:
+The scale header and the bars share one cell width — three cells per scale unit, one space between them — or the ticks drift off. A skipped entry leaves a line under the chart:
 
 ```console
 $ textchart apply demos/roadmap.json
@@ -394,8 +384,6 @@ skipped 1 entry without a fixed date
 **A real case**: the release schedule in an issue. Note that "waiting for a third party" has no fixed date — it was skipped.
 
 {{fig:release-plan}}
-
-**Take away**: on a gantt, leaving one row out is safer than drawing one that lies.
 
 ---
 
@@ -414,19 +402,19 @@ tests ██████████████████▏█████  
 
 **What it draws**: one bar for the value, a vertical marker for the target.
 
-**Rules**: the target is a **marker** (`▏`), not a second bar; the target, the value and the maximum all get numbers. The maximum is the larger of the two unless the document sets `max`.
+The target is a **marker** (`▏`), not a second bar; the target, the value and the maximum all get numbers. The maximum is the larger of the two unless the document sets `max`.
 
-**Do not use when**: there is no target (then it is just a bar).
+Do not use when: there is no target (then it is just a bar).
 
-**A real case**: each package's coverage against its target; the target is a vertical mark, not a second bar.
+Each package's coverage against its target — the target is a vertical mark, not a second bar.
 
 {{fig:coverage-budget}}
-
-**Take away**: the target is one vertical mark, not another bar.
 
 ---
 
 ## Change with a sign
+
+**A negative bar has to touch the zero line.** Ending it early makes a large drop read as a small one.
 
 **The data**: changes against a baseline. Some up, some down.
 
@@ -440,21 +428,19 @@ tls ◀███████████│                  -84
 tcp             │███░░░░░░░░░       23
 ```
 
-**What it draws**: bars growing away from a zero line in the middle, in both directions.
+**What it draws**: bars growing away from a zero line in the middle, in both directions. The negative side carries a `◀`, and the two directions are drawn differently, not only coloured differently.
 
-**Rules**: the zero line sits in the middle, and **both bars grow away from it** — a negative bar ends at the line and carries a `◀`; one pinned to the left edge reads as a smaller change than it is. The two directions are drawn differently, not only coloured differently.
+Do not use when: every value has the same sign (the diverging shape buys you nothing — use a bar).
 
-**Do not use when**: every value has the same sign (the diverging shape buys you nothing — use a bar).
-
-**A real case**: which files this PR touched and how much it added or removed — the negative bars end at the zero line, so the deletions stand out.
+Which files this PR touched and how much it added or removed — the negative bars end at the zero line, so the deletions stand out.
 
 {{fig:pr-diff}}
-
-**Take away**: the value of a diverging bar is on the negative side. A negative bar that does not touch the zero line was drawn for nothing.
 
 ---
 
 ## A series of stages
+
+**The percentage is against the first step, not against the previous one.** Readers assume the latter, so either say which it is or give absolute values only.
 
 **The data**: counts at each step of one pipeline, each step a subset of the one before.
 
@@ -470,15 +456,11 @@ download ████████     32%
 
 **What it draws**: one bar per stage, shrinking down the list, with a percentage beside it.
 
-**Rules**: the percentage is **against the first step**, not against the previous one — readers assume the latter, so either say which it is or give absolute values only.
+Do not use when: the steps are not strict subsets of each other (parallel sources, for instance).
 
-**Do not use when**: the steps are not strict subsets of each other (parallel sources, for instance).
-
-**A real case**: where a release gets to — merge, CI, artifacts, signing, announcement. The stage it stalls at is obvious.
+Where a release gets to — merge, CI, artifacts, signing, announcement. The stage it stalls at is obvious.
 
 {{fig:release-stages}}
-
-**Take away**: say what the percentage is a percentage *of*, or the reader will invent a denominator.
 
 ---
 
@@ -497,15 +479,13 @@ $ textchart boxplot --row "/api=12,34,58,91,210"
 
 **What it draws**: a box with a median mark inside it and whiskers to both ends.
 
-**Rules**: min / q1 / med / q3 / max all get numbers — the box itself is only a shape.
+min / q1 / med / q3 / max all get numbers — the box itself is only a shape.
 
-**Do not use when**: the sample is too small to have meaningful quartiles.
+Do not use when: the sample is too small to have meaningful quartiles.
 
-**A real case**: benchmark latency distributions — when the medians are close, the tail is the difference.
+Benchmark latency distributions — when the medians are close, the tail is the difference.
 
 {{fig:bench-latency}}
-
-**Take away**: a box plot is five numbers pressed into a shape. Give the five numbers.
 
 ---
 

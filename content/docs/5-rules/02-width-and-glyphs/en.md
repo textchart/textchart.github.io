@@ -1,20 +1,20 @@
 ---
 title: "Width decides everything"
 nav: "Emoji and Chinese take two cells"
-desc: "An emoji is two cells and a Chinese character is two cells, and everything else in the block set is one. How to tell the two apart, which glyphs are safe in a code block, and how to measure a line before you paste it."
+desc: "An emoji is two cells, a Chinese character is two cells, everything in the block set is one. Which glyphs are safe in a code block, and how to measure a line before you paste it."
 group: rules
 order: 2
 ---
 
-Every character chart that goes wrong in a terminal goes wrong the same way: two rows that should end in the same column do not. And the whole question is decided by the width of the glyphs — an emoji is two cells, a Chinese character is two cells, and everything in the block set is one.
+Every chart that goes wrong in a terminal goes wrong the same way: two rows that should end in the same column do not. Glyph width decides it. An emoji is two cells, a Chinese character is two cells, everything in the block set is one.
 
-This page is the reference for that: which glyphs are safe where, and how to measure a line before you paste it.
+Which glyphs are safe where, and how to measure a line before you paste it — those two questions decide the rest.
 
 ## An emoji is two cells — and not always the same two
 
 The same 🟦 can be one cell in one terminal and two in another. **A bar aligned with spaces leans as soon as one emoji is wider than the others**, because the width of an emoji is a property of the font, not a standard.
 
-The backend does not bet on the font: it plans for **two cells per emoji**. In emoji mode it draws **half as many glyphs for the same area** — the same visual width — and it prints the shape **last**, in the order label, number, shape, so a terminal that disagrees about the width cannot push the columns in front of it out of line. The same document in both modes:
+The backend does not bet on the font: it plans for **two cells per emoji**. In emoji mode it draws **half as many glyphs for the same area** — the same visual width. The shape is printed **last**, in the order label, number, shape, so a terminal that disagrees about the width cannot push the columns in front of it out of line. The same document in both modes:
 
 ```text
 开发 ███████████████████░░░░░     10,192   42.9%
@@ -45,7 +45,7 @@ Tree descriptions and Chinese labels in gantt charts have bitten this rule, beca
 
 ## The one-cell set
 
-These glyphs take **one cell** in a monospace font, which is what makes them safe to align by hand and safe to put in a code block:
+These glyphs take **one cell** in a monospace font. One cell each is what makes them safe to align by hand and safe to paste into a code block:
 
 | family | glyphs | used by |
 |---|---|---|
@@ -53,7 +53,8 @@ These glyphs take **one cell** in a monospace font, which is what makes them saf
 | sparkline steps | `▁▂▃▄▅▆▇█` | the sparkline |
 | heatmap shades | `·░▒▓█` | the heatmap, light to dark, one hue |
 | the dot | `●` | the dot plot |
-| box drawing | `─│╭╮╰╯╴╶└` | the line chart and the axes |
+| box drawing | `─│╭╮╰╯╴╶┤┼` | the line chart and the axes |
+| structure lines | `─│└├▶▲` | trees and structure diagrams, one cell per glyph |
 | states | `✓` `▲` `✗` `?` | the matrix — `✓ ok`, `▲ warn`, `✗ no`, `?` for a state it does not know (in emoji mode `❔`) |
 
 Anything outside that set has to earn its place: an emoji is two cells wide and its width is font-dependent, so it goes where the table does the aligning.
@@ -82,6 +83,8 @@ $ textchart apply demos/gonet-code-stats.json --mode block --cell
 
 The same bar in the same document, sixteen block glyphs wide. If a cell has to hold a row of text as well, the block set is the one that fits.
 
+A structure diagram takes the box-drawing set. One glyph is one cell: a tree indents two cells per level (`├─` for every branch, `└─` for the last one), a box is as wide as its longest word with Chinese counted as two cells, and two cells sit between boxes so the arrow fits.
+
 ## How the width is measured
 
 The backend pads by **display width**, so a row is measured in cells from end to end:
@@ -90,8 +93,8 @@ The backend pads by **display width**, so a row is measured in cells from end to
 |---|---|
 | the drawn area | **24 cells** by default; `--width N` changes it (a line chart defaults to 40) |
 | the label column | as wide as the widest label, in cells |
-| the value column | right-aligned in **10** columns |
-| the share column | right-aligned in **7** columns |
+| the value column | right-aligned in **10** cells |
+| the share column | right-aligned in **7** cells |
 | a `--cell` bar | **16 cells** — eight emoji, or sixteen block glyphs |
 | in emoji mode | **half as many glyphs** for the same cells, and the shape comes last |
 
@@ -125,7 +128,7 @@ In cells. `--width 40` is forty cells — 40 block glyphs, or 20 emoji. The line
 
 ### Which glyphs are safe in a code block?
 
-The one-cell set above: block elements and eighths, the sparkline steps, the heatmap shades, `●`, and the box drawing. `--mode block` is the default and prints only those.
+The one-cell set above: block elements and eighths, the sparkline steps, the heatmap shades, `●`, the box drawing and the structure lines. `--mode block` is the default and prints only those.
 
 ### My bar is too long for the place it goes. What do I change?
 

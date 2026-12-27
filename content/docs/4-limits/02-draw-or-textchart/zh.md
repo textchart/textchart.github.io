@@ -8,7 +8,7 @@ order: 2
 
 一份 JSON，两个后端各画一种：字符后端画成等宽字符，draw 画成 SVG。文档是数据，渲染器才是选择。
 
-于是「用字符还是用 SVG」这个问题的答案不是二选一，而是两个出口——终端里用字符，release notes 里用 SVG，数字一致，因为它们读的是同一份文档。
+「用字符还是用 SVG」不必二选一。终端里用字符，release notes 里用 SVG，两边的数字一致，因为读的是同一份文档。
 
 ## 一份文档长什么样
 
@@ -17,7 +17,11 @@ order: 2
   "spec": "textchart/v1",
   "type": "bar",
   "title": "gonet 代码统计 —— v0.6.0",
-  "data": [{ "label": "开发", "value": 10192 }]
+  "data": [
+    { "label": "开发", "value": 10192 },
+    { "label": "测试", "value": 12841 },
+    { "label": "构建", "value": 697 }
+  ]
 }
 ```
 
@@ -84,7 +88,7 @@ https://x-cmd.com/draw?type=bar&d=<URL 编码后的 JSON>
 "labels" must be a non-empty array of x-axis labels
 ```
 
-所以 `stacked` 到 draw 那边会从「一根条」变成「一张饼」——形状变了，读图的人得到的信息没变，但习惯变了。发布出去的图，如果原来是一根条，就别换成饼。
+`stacked` 到 draw 那边会从「一根条」变成「一张饼」——形状变了，读图的人得到的信息没变，但习惯变了。发布出去的图，如果原来是一根条，就别换成饼。
 
 ## 九种不能的
 
@@ -104,7 +108,7 @@ https://x-cmd.com/draw?type=bar&d=<URL 编码后的 JSON>
 | `boxplot` | 一个量的分布 | min、四分位、中位数、max |
 | `quadrant` | 两个量定一个位置 | 带 x / y 和可选的 value |
 
-这九种里，字符是它们唯一的出路——这正是字符后端存在的理由。
+这九种里，字符是它们唯一的出路。字符后端存在，就是因为 draw 画不出它们。
 
 ## `?d=` 就是数据
 
@@ -120,11 +124,11 @@ https://x-cmd.com/draw?type=bar&scale=2&d=<JSON>          # 放大 1–3 倍
 
 explore 页在 `/draw/explore?` 后接同一组参数，右边改一格立刻重画。
 
-一件事得记着：**托管的 URL 就是公开的 URL**。数据放进链接就是放进互联网，这是[规则页第 10 条](/zh/docs/rules/traps/)。敏感的数据本地渲染，别发链接。
+**托管的 URL 就是公开的 URL**。数据放进链接就是放进互联网，这是[规则页第 10 条](/zh/docs/rules/traps/)。敏感的数据本地渲染，别发链接。
 
 ## 谁也不拥有谁
 
-draw 的 `?d=` 载荷和 textchart 的 spec 有重叠，但谁也不包含谁：draw 画那些必须有画布的形状，textchart 画 draw 没有图种的形状。关系是 **profile 与扩展，不是归属**：
+draw 的 `?d=` 载荷和 textchart 的 spec 有重叠，谁也不包含谁：draw 画那些必须有画布的形状，textchart 画 draw 没有图种的形状。关系是 **profile 与扩展，不是归属**：
 
 ```
 draw 的 ?d= 载荷  ──►  textchart 画它能画的那部分  ──►  字符
@@ -145,7 +149,7 @@ unknown type "nope" — this backend draws: bar, stacked, sparkline, dot, heatma
 heatmap levels must be 1..=4 — the glyph set has four shades, and two levels sharing a glyph is a lie
 ```
 
-宁可拒绝，也不猜——猜错一张图，读者拿到的是假数据。
+宁可报错，也不猜。猜错一张图，读者拿到的是假数据。
 
 ## 一条命令，两个出口
 
@@ -163,11 +167,11 @@ data: {"spec":"textchart/v1","type":"bar","title":"gonet 代码统计 —— v0.
 
 ### 一份文档能同时喂给两个后端吗？
 
-能，这就是设计意图。字符后端读它能画的形状，draw 读它能画的形状，谁不认得谁就按名字拒绝。同一份数据，两个出口，数字不会打架。
+能。字符后端读它能画的形状，draw 读它能画的形状，谁不认得谁就按名字拒绝。同一份数据，两个出口，数字不会打架。
 
 ### 为什么 `stacked` 到 draw 那边变成饼图？
 
-draw 没有堆叠条这种形状，最接近的是饼图。这是一次翻译，不是同一——所以转换表里只有四种能转，`stacked` 还得注明「形状变了」。发布出去的图如果原本是一根条，就别在 SVG 那一端换成饼，读者会多读一步。
+draw 没有堆叠条这种形状，最接近的是饼图。这是一次翻译，不是同一张图——所以转换表里只有四种能转，`stacked` 还得注明「形状变了」。发布出去的图如果原本是一根条，就别在 SVG 那一端换成饼，读者会多读一步。
 
 ### 我能把敏感数据放进 `?d=` 吗？
 
@@ -179,4 +183,4 @@ draw 没有堆叠条这种形状，最接近的是饼图。这是一次翻译，
 
 ### 十四种形式以后会变多吗？
 
-会，但多半是往扩展那半长：draw 没有图种、字符画得出来的那几种。共享的那四种是子集，不抢权威——这也是为什么两边都敢自己往前长。
+会，多半往扩展那半长：draw 没有图种、字符画得出来的那几种。共享的那四种是子集，不抢权威——这也是两边都敢自己往前长的原因。

@@ -11,9 +11,9 @@ Second article: emojichart — the same forms, drawn with emoji (a trend, a dot 
 First is characters (textchart), third is ASCII lines (asciigraph).
 -->
 
-Drop 🟦🟩🟨 into a table cell and the colour does the talking — that is the one place a character chart turns into a picture without costing you a pixel of precision. It is also the only place it is safe, and the price is not the same for every form.
+Drop 🟦🟩🟨 into a table cell and the colour does the talking. Tables are where emoji earns its keep.
 
-The backend draws **fourteen** forms; **thirteen of them have an emoji version**, and the line chart is the one that does not — a line is carried by height and box drawing, and emoji has neither. Here is the price list first, then the thirteen forms one by one: what each one gains, what it gives up.
+It also costs three things: one glyph takes two cells, colour cannot carry a value on its own, and some shapes cannot be drawn at all — and the three do not cost the same in every form. The backend draws **fourteen** forms; **thirteen of them have an emoji version**, and the line chart is the one that does not — a line is carried by height and box drawing, and emoji has neither.
 
 > The same forms in characters are in the first article: [all forms](/docs/visualizations/all-forms/). The complete list of flags is in [what you get](/docs/overview/what-you-get/).
 
@@ -51,14 +51,14 @@ Thirteen of the fourteen forms have an emoji version; the line chart, the fourte
 | box plot | unchanged — `├─┤▮` | nothing: the frame needs thin lines |
 | quadrant | `🟦🟩🟨🟧` + a symbol | the grid cell is three cells wide instead of two |
 
-The bill is always the same two cells: three forms are untouched, four are halved so the visual width holds, three double in width, and three pay in the legend or in the label.
+The bill is always those two cells. Three forms are untouched, four are halved so the visual width holds, three double in width, and three pay in their own way: the matrix spends two cells per cell, the gantt's scale label keeps two cells, the quadrant grid cell is three wide.
 
 ### 1. Bar
 
 {{fig:emoji:repo-langs}}
 {{fig:emoji:gonet-code-stats}}
 
-**The cost**: the emoji bar is half as many glyphs for the same visual width — twelve emoji where the character bar has twenty-four cells — and a narrow bar does not collapse: the row is still twelve glyphs wide, and the smallest non-zero value still gets one filled glyph, which in emoji is two cells. The smallest visible step doubles.
+**The cost**: the emoji bar is half as many glyphs for the same visual width — twelve emoji where the character bar has twenty-four cells, and the drawn area never goes below four glyphs. A narrow bar does not collapse: the row is still twelve glyphs wide, and the smallest non-zero value still gets one filled glyph, which in emoji is two cells. The smallest visible step doubles.
 
 The same data in both modes, with `--mode emoji` (or its alias `--mode table`):
 
@@ -78,16 +78,14 @@ Python          1,610    4.9% 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜
 docs              980      3% 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜
 ```
 
-In emoji mode the shape moves to the end of the row and the numbers move up front; in character mode the shape sits in the middle.
-
-**Do not use**: in a terminal (not enough width), or when there is a single row (one emoji is two cells; with nothing to compare against, there is no shape).
+In emoji mode the shape moves to the end of the row and the numbers move up front; in character mode the shape sits in the middle. Skip it in a terminal (not enough width), and skip it when there is a single row: one emoji is two cells, and with nothing to compare against there is no shape.
 
 ### 2. Stacked bar
 
 {{fig:emoji:release-notes}}
 {{fig:emoji:gonet-share}}
 
-**The cost**: one colour per segment, and the legend has to say which is which — colour is the only encoding here, so the legend is the whole key. The legend line gives each segment its glyph, its label, its share and its absolute value.
+One colour per segment, and the legend has to say which is which — colour is the only encoding here, so the legend is the whole key. The legend line gives each segment its glyph, its label, its share and its absolute value.
 
 ```console
 $ textchart apply demos/gonet-share.json --mode emoji
@@ -104,7 +102,7 @@ The bar itself is halved like a plain bar: twelve glyphs at the default width.
 {{fig:emoji:test-duration}}
 {{fig:build-times}}
 
-**The emoji version is the character version**: the backend draws the same eight block glyphs in both modes, because a trend is carried by **height** (`▁▂▃▄▅▆▇█`) and emoji has no height. This one cannot be done in emoji.
+**The emoji version is the character version.** The backend draws the same eight block glyphs in both modes (`▁▂▃▄▅▆▇█`), because a trend is carried by **height** and emoji has no height. This one cannot be done in emoji; the two modes print the same characters.
 
 (For the whole trend rather than one column, use the line chart — `textchart line`. That is characters too: box drawing has no emoji version.)
 
@@ -115,9 +113,9 @@ The bar itself is halved like a plain bar: twelve glyphs at the default width.
 {{fig:emoji:review-scatter}}
 {{fig:scatter}}
 
-**The emoji version is the character version**: the backend draws `●` in both modes. Dots have to be small and dense; an emoji is two cells wide, so two points one column apart would overlap and the plot becomes a wall.
+The backend draws `●` in both modes. Dots have to be small and dense; an emoji is two cells wide, so two points one column apart would overlap and the plot becomes a wall.
 
-**What you can do**: with only a dozen points, big emoji like 🔵 are easier to spot — if you accept that they get chunky.
+**With only a dozen points**: big emoji like 🔵/🟢 are easier to spot — if you accept that they get chunky.
 
 ### 5. Heatmap
 
@@ -150,7 +148,7 @@ legend: ⬜ 0 · 🟦 1 · 🟩 2 · 🟨 3 · 🟧 4
 {{fig:emoji:weekly-commits}}
 {{fig:emoji:release-cadence}}
 
-**The cost**: one glyph is two cells, and the glyph count is not halved, so the emoji row is twice as wide as the character row (a row is capped at 24 glyphs, 48 cells). Pick the unit so the longest row stays within five or six glyphs, and let the legend say what one glyph is worth:
+One glyph is two cells, and the glyph count is not halved, so the emoji row is twice as wide as the character row (a row is capped at 24 glyphs, 48 cells). Pick the unit so the longest row stays within five or six glyphs, and let the legend say what one glyph is worth:
 
 ```console
 $ textchart apply demos/release-cadence.json --mode emoji
@@ -171,7 +169,9 @@ A value below one unit draws no glyph at all: with a unit of 10, a day with 4 co
 {{fig:emoji:support-matrix}}
 {{fig:emoji:platform-matrix}}
 
-**The cost**: the emoji state symbols (✅⚠️❌) are all two cells — so the columns need **no alignment of their own**: a column of two-cell glyphs lines itself up. The renderer still pads each cell to the width of the column header, so the header decides the column width, and a state the backend does not recognise gets `❔`:
+**This is where emoji pays best**: a matrix or a status table is a table anyway, and emoji is exactly what a cell wants.
+
+There is a cost: the emoji state symbols (✅⚠️❌) are all two cells — so the columns need **no alignment of their own**: a column of two-cell glyphs lines itself up. The renderer still pads each cell to the width of the column header, so the header decides the column width, and a state the backend does not recognise gets `❔`:
 
 ```console
 $ textchart matrix --col a --row "x=unknown" --mode emoji
@@ -180,14 +180,12 @@ x ❔
 legend: ✅ ok · ⚠️ warn · ❌ no
 ```
 
-**This is where emoji pays best**: a matrix or a status table is a table anyway, and emoji is exactly what a cell wants.
-
 ### 8. Text gantt
 
 {{fig:emoji:release-plan}}
 {{fig:emoji:roadmap}}
 
-**The cost**: one emoji per time slot (two cells) plus the separator space, so the column pitch is three cells against the character version's four — and the scale label gets two cells, so it is cut to fit. "W1" fits exactly, a Chinese word keeps one character, and anything longer is truncated:
+One emoji per time slot (two cells) plus the separator space, so the column pitch is three cells against the character version's four — and the scale label gets two cells, so it is cut to fit. "W1" fits exactly, a Chinese word keeps one character, and anything longer is truncated:
 
 ```console
 $ textchart gantt --task "design=0,2" --scale W12 --mode emoji
@@ -215,7 +213,7 @@ skipped 1 entry without a fixed date
 {{fig:emoji:coverage-budget}}
 {{fig:emoji:gonet-ratio}}
 
-**The cost**: the target marker inside an emoji bar is a `▏`, one cell wide, sitting among two-cell emoji — so it replaces a two-cell slot with a one-cell mark and the row ends up **one cell short**. Everything after the marker sits a cell to the left of its neighbours. Fine in a table cell, a cell off in a code block.
+The target marker inside an emoji bar is a `▏`, one cell wide, sitting among two-cell emoji — so it replaces a two-cell slot with a one-cell mark and the row ends up **one cell short**. Everything after the marker sits a cell to the left of its neighbours. Fine in a table cell, a cell off in a code block.
 
 The numbers come first and the bar last: label, value, target, maximum, then the shape.
 
@@ -232,16 +230,16 @@ cmd                    42  target 70  max 100 🟦🟦🟦🟦🟦▏⬜⬜⬜�
 {{fig:emoji:pr-diff}}
 {{fig:emoji:latency-sla}}
 
-**The cost**: the sign is carried by **colour** (🟦 / 🟥) *and* **direction** (left or right of the zero line) — two encodings, because colour must never be the only one. The zero line sits in the middle, six emoji to each side at the default width, and the empty half is filled with `⬜` rather than spaces: spaces would move the zero line and the two halves would not match.
+The sign is carried by **colour** (🟦 / 🟥) *and* **direction** (left or right of the zero line) — two encodings, because colour must never be the only one. The zero line sits in the middle, six emoji to each side at the default width, and the empty half is filled with `⬜` rather than spaces: spaces would move the zero line and the two halves would not match.
 
-**Do not use**: for readers who cannot separate red from green — put the direction in the label too.
+**For readers who cannot separate red from green**: put the direction in the label too.
 
 ### 11. Funnel
 
 {{fig:emoji:release-stages}}
 {{fig:emoji:funnel}}
 
-**The cost**: the funnel is the one form whose emoji version is **not** halved. It keeps the full glyph count, so at the default width the emoji bar is 24 glyphs — 48 cells, twice the visual width of the character funnel. Pass `--width 12` to bring it back to the width of the character version.
+The funnel is the one bar-shaped form whose emoji version is **not** halved. It keeps the full glyph count, so at the default width the emoji bar is 24 glyphs — 48 cells, twice the visual width of the character funnel. Pass `--width 12` to bring it back to the width of the character version.
 
 The percentage comes before the bar, and it is against the first stage.
 
@@ -250,7 +248,7 @@ The percentage comes before the bar, and it is against the first stage.
 {{fig:emoji:bench-latency}}
 {{fig:response-times}}
 
-**The emoji version is the character version**: the backend draws `├─┤▮` in both modes, because a box plot is carried by **box-drawing characters**, and emoji has no thin lines — you could only fake it with squares, and it would stop looking like a box plot at all. The five numbers — min, q1, med, q3, max — are printed as they are in character mode.
+Both modes draw `├─┤▮`, because a box plot is carried by **box-drawing characters**, and emoji has no thin lines — you could only fake it with squares, and it would stop looking like a box plot at all. The five numbers — min, q1, med, q3, max — are printed as they are in character mode.
 
 **This is the one emoji should give up on**: use characters.
 
@@ -258,7 +256,7 @@ The percentage comes before the bar, and it is against the first stage.
 
 {{fig:emoji:quadrant}}
 
-**The cost**: the symbol and the colour block say different things — the symbol marks "there is something here", the colour block says how big it is. The block is one of four ranks by value (`🟦🟩🟨🟧`, the largest value getting the darkest), and the symbol is one of six (`●◆▲■★◉`), so two items landing in one cell are still told apart. The grid cell is three cells wide in emoji mode — two for the colour block, one for the symbol — against two in character mode.
+The grid cell is three cells wide in emoji mode — two for the colour block, one for the symbol — against two in character mode. The symbol and the colour block say different things: the symbol marks "there is something here", the colour block says how big it is. The block is one of four ranks by value (`🟦🟩🟨🟧`, the largest value getting the last of the four), and the symbol is one of six (`●◆▲■★◉`), so two items landing in one cell are still told apart.
 
 **The layout**: the labels are in two layers — the upper half above the chart, the lower half below it. Two layers, because a label beside the chart has to be padded to the widest label on that side, and wide characters make that padding wrong.
 
@@ -288,7 +286,7 @@ The percentage comes before the bar, and it is against the first stage.
 
 ## The one line to remember
 
-The emoji version is not a replacement for the character version — it is **the character version inside a table**: the width belongs to the table, the numbers come before the shape, and every colour that can mean two things is named by a legend. In terminals and code blocks, characters still win.
+The emoji version does not replace the character version. The division of labour: the width belongs to the table, the numbers come before the shape, and every colour that can mean two things is named by a legend. In terminals and code blocks, characters still win.
 
 ## Frequently asked
 
@@ -300,14 +298,14 @@ Three: the sparkline, the dot plot and the box plot. They render exactly as the 
 
 A line is carried by height and by box-drawing transitions. Emoji has no height and no thin strokes, so an emoji line would be a row of squares — a bar chart pretending to be a line. Use `textchart line`, or `textchart sparkline` for a one-cell-wide trend.
 
-### Why do the numbers come before the emoji?
+### How do emoji line up inside a table, and why do the numbers come first?
 
-Because one emoji is two cells and the width of an emoji row is not the same everywhere. If the shape came first, a wide row would push the numbers out of alignment with the rows above it. Putting the shape last makes a misaligned shape harmless — and the table around it does the real aligning anyway.
+Two questions, one answer: the table does the aligning, and the shape goes last. One emoji is two cells, and the width of an emoji row is not the same everywhere. If the shape came first, a wide row would push the numbers out of alignment with the rows above it; putting the shape last makes a misaligned shape harmless. Inside a table you need not align anything yourself: the cell holds only the shape, the exact value sits in a column of its own, and the renderer decides the column widths. `--cell` fixes the drawn area at sixteen cells, which is eight emoji, so every row comes out the same width.
 
-### Is the emoji heatmap as readable as the character one?
+### What about colour-blind readers — is the emoji heatmap as readable?
 
-No, and that is the trade you are making. `·░▒▓█` is one hue going light to dark, so the levels read as an order; `⬜🟦🟩🟨🟧` is a rainbow, so they read as different things. When the order of the levels is the message, draw the heatmap in block mode.
+Not as readable, and that is the trade you are making. `·░▒▓█` is one hue going light to dark, so the levels read as an order; `⬜🟦🟩🟨🟧` is a rainbow, so they read as different things. When the order of the levels is the message, draw the heatmap in block mode. More generally, never let colour carry the information alone: have the legend name every level and every segment, and let the symbols and the numbers say it a second time.
 
-### Does emoji cost more width than characters?
+### Can I use emoji in a terminal, or does emoji cost more width?
 
-Two cells instead of one, always. That is why four forms are halved to keep the visual width, three double, and the funnel — the one form the backend does not halve — takes twice the cells of the character bar it replaces. If the row has to fit in a terminal, characters still win.
+It works, but do the width arithmetic first: the funnel is not halved, and its emoji bar is twice the visual width of the character one. Two cells instead of one is the rule everywhere else. If the row has to fit in a terminal, characters still win — the character block glyphs are one cell wide everywhere.

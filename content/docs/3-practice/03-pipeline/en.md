@@ -1,7 +1,7 @@
 ---
 title: "Every release ships the same chart"
 nav: "The same chart every release"
-desc: "How a pipeline produces a chart that does not drift: pin the counting rules, pick one of the two command paths, let the binary draw it, and archive the data beside the picture."
+desc: "How a pipeline produces a chart that does not drift: pin the counting rules, pick one of two command paths, let the binary draw it, archive the data beside it."
 group: practice
 order: 3
 ---
@@ -11,21 +11,21 @@ Reader: someone whose release script prints a chart, and someone who has to make
 Value: a pipeline that produces the same chart every time, and keeps the data with it.
 -->
 
-A chart drawn by hand changes shape when somebody else draws it again — a different width, a different label, a glyph set from a different version of the tool. A chart drawn by a script does not, and that is the whole reason to script it.
+A chart drawn by hand comes out different the next time somebody else draws it — a different width, a different label, a glyph set from a different version of the tool. A chart drawn by a script does not, and that is the whole reason to script it.
 
-Four steps, in this order: pin the counting rules, choose the command path, let the binary do the drawing, and keep the data beside the picture.
+Four steps, and the order matters: pin the counting rules, pick one of the two command paths, let the binary do the drawing, archive the data beside the picture.
 
-## Step one: pin the rules, not the chart
+## Pin the counting rules first
 
-Two runs are comparable only if the rules that produced them are the same. So the rules live in the repository, next to the script that counts, not in the head of whoever reads the release notes:
+Two runs can be compared only if the rules behind them are the same. So the rules live in the repository, next to the script that counts, not in the head of whoever reads the release notes:
 
 - Count only **files git tracks** (`git ls-files`) — not the `dist/out/` artifacts, not `node_modules/`.
 - **Physical lines**, not lines-after-stripping-comments — it has to match `wc -l`.
 - `vendor/` gets **its own row**, out of the main table: about 2.1 million lines, 89 times everything else put together, and in the same table it flattens the other categories into one line.
 
-One run of the counting script over the Go project in [the four places](/docs/practice/where-charts-go/) produces 124 files and 23,730 lines. Every number in every release note is a reading of one such run, and the rules are what make the readings comparable. If the rules drift, comparability across versions does not exist — and no amount of careful drawing puts it back.
+One run of the counting script over the Go project in [the four places](/docs/practice/where-charts-go/) produces 124 files and 23,730 lines. Every number in every release note is a reading of one such run, and the rules are what make two readings comparable. When the rules drift, comparability across versions goes with them, and no amount of careful drawing puts it back.
 
-## Step two: two paths, and they are not interchangeable
+## Two paths, and no swapping between them
 
 **A document.** `textchart apply <spec.json|->` reads the document, and the `type` field inside it says which shape to draw. `-` reads standard input, and `--type` overrides the type the document carries.
 
@@ -87,17 +87,19 @@ A flag value splits at the first `=`, so the label is everything before it and m
 
 Not every flag means the same thing on both paths. `--type` belongs to `apply` alone — a form subcommand refuses it — while `--max` is accepted by both, and on `apply` it overrides the document's own `max` field. On `apply`, a document's `width` field beats the flag, and a quadrant grid takes its size from the document's `width` and `height` fields (15 × 9 by default), not from the flags.
 
+Same data, another shape — `--type` is enough:
+
 ```console
 $ textchart apply --type stacked demos/gonet-code-stats.json
 ██████████▓▓▓▓▓▓▓▓▓▓▓▓▓▒
 legend: █ 开发 42.9% 10,192 · ▓ 测试 54.1% 12,841 · ▒ 构建 2.9% 697
 ```
 
-## Step three: why the same chart every time
+## Why the chart comes out the same every time
 
-The binary is the reason. It is one Rust program with no runtime dependencies, and for the same input it writes the same bytes: the same glyphs, the same column widths, the same rounding of the percentages. Two runs a week apart produce two identical files, and a diff between them is a diff in the data.
+The binary is the reason. One Rust program, no runtime dependencies, and the same input writes the same bytes: the same glyphs, the same column widths, the same rounding of the percentages. Two runs a week apart produce two identical files, and a diff between them is a diff in the data.
 
-Two things can still move the picture, and both are pinned rather than hoped for:
+Two things can still move the picture, and both get pinned rather than hoped for:
 
 - **The version.** The glyph set lives in the binary, so a new release can draw a slightly different bar. Pin the version — the crate is at 0.5.1 — and upgrade it on purpose.
 - **The flags.** The width, the mode and the maximum are inputs like any other. Pass them from one place, not from each caller.
@@ -106,7 +108,7 @@ An agent asked to "draw the same chart again" may well draw a different chart: t
 
 This site runs on the same rule: every figure on a page is drawn by the backend at build time, and CI re-renders the snapshots and fails if they moved. A page can never show a chart the backend would not draw today.
 
-## Step four: keep the data with the picture
+## Keep the data beside the picture
 
 A chart without its data is a claim; a chart with its data is a record. `--with-source` writes the document under the picture, so the file that goes into the archive carries the numbers that produced it:
 
@@ -134,7 +136,7 @@ textchart validate stats/code-stats.json
 textchart apply stats/code-stats.json --with-source > out/code-stats.txt
 ```
 
-Commit `stats/code-stats.json` next to it, and the next run has something to be compared against: same rules, same version, same flags, same document shape. The release notes, the CI log and the README all read that one document, as in [the four places](/docs/practice/where-charts-go/).
+Commit `stats/code-stats.json` next to it, and the next run has something to be compared against: the same rules, version, flags and document shape. The release notes, the CI log and the README all read that one document, as in [the four places](/docs/practice/where-charts-go/).
 
 ## For agents: the same rules, read offline
 
@@ -142,13 +144,13 @@ The rules on this site are packaged for agents to read offline — one skill, na
 
 Reading it is enough to draw the chart; the output is text, so an agent can produce it without the CLI installed. The CLI earns its place in three cases: the same chart every time, where the output does not drift with the model; numbers that arrive from a pipeline — CI, a release script, a cron job; and the document itself as the unit of work, one JSON that several backends read.
 
-What you get out of this page is a pipeline that can be run again in six months and still be compared: the rules pinned, the version pinned, the flags pinned, the data archived with the picture.
+What you end up with is a pipeline you can run again in six months and still compare against: the rules pinned, the version pinned, the flags pinned, the data archived with the picture.
 
 ## FAQ
 
 ### Do I need the CLI, or can an agent draw the chart?
 
-An agent that reads the rules can draw it — the output is text either way. The CLI earns its place in three cases: the same chart every time, where the output does not drift with the model; numbers that arrive from a pipeline; and the document itself as the unit of work.
+An agent can draw it without the CLI — the output is text either way. The CLI is worth installing for the three things it does that an agent cannot: the same chart every time, with no drift with the model; numbers pulled straight from a pipeline; one document that several backends read.
 
 ### Should a script use a document or flags?
 

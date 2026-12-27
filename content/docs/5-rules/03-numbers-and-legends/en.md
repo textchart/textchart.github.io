@@ -6,9 +6,9 @@ group: rules
 order: 3
 ---
 
-A bar carries a proportion and nothing else: it does not say how wide the area was, what the maximum was, or what the unit was. So the number has to travel with it, and so does the legend that says what the shades mean.
+A bar carries a proportion and nothing else: it never says how wide the area was, what the maximum was, or what the unit was. So the number has to travel with it, and so does the legend that names the shades.
 
-Two things are usually missing from a hand-made character chart — the numbers and the legend — and they are the two things a reader cannot guess.
+Hand-made character charts usually lose the numbers or the legend, and a reader cannot guess either one back.
 
 ## The four rules the backend keeps
 
@@ -23,7 +23,7 @@ Two more boundaries come with them: an entry without a fixed date is not drawn, 
 
 ## The value and the share
 
-The bar below carries two numbers, and both are needed, because there are two denominators in play: the bar length is relative to the largest value (or to `--max`), the percentage is the share of the total.
+Two denominators are in play here. The bar length is relative to the largest value, or to the upper bound `--max` sets; the percentage is the share of the total. The bar below carries both numbers.
 
 ```text
 开发 ███████████████████░░░░░     10,192   42.9%
@@ -44,7 +44,7 @@ $ textchart apply demos/gonet-code-stats.json --max 23730
 
 Now the length is the share of the whole instead of the ranking, and the same rule holds in the document: a `"basis": "total"` bar draws against the total rather than the largest value. Say which denominator you used — the picture does not.
 
-And the small row: `构建` is 2.9% of the run and still gets a filled cell. **A share too small to see is still a share**; dropping it to an empty cell would turn a small number into a zero.
+And the small row: `构建` is 2.9% of the run and still gets a filled cell. Dropping it to an empty cell would turn a small number into a zero.
 
 ## A legend that names every glyph
 
@@ -151,4 +151,4 @@ Not through a hosted link — `d=` is the data, so the link is the data. Render 
 
 ### Where do the exact values come from — the picture or the document?
 
-Both, and they are the same numbers. The document is the source of truth and the picture is drawn from it, so the numbers travel with the shape instead of being typed in beside it.
+They are the same numbers. The document is the source of truth and the picture is drawn from it, so the numbers travel with the shape instead of being typed in beside it.

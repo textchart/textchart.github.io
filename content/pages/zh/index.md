@@ -27,9 +27,9 @@ desc: "十四种形式、九个公共参数，把数据画成字符：终端、C
   <div class="point"><span class="ic">▚</span>图旁边永远带着数——字符是有损编码，只剩形状就废了。</div>
 </div>
 
-textchart 把数据画成字符，落在 CI 输出、提交信息、纯文本邮件这些介质上。它写给两种人：想在 release note 或 CI 日志里放张图的后端工程师，以及需要在离线状态下画图的 agent。
+textchart 把数据画成字符，落在 CI 输出、提交信息、纯文本邮件这些介质上。写给想在 release note 或 CI 日志里放张图的后端工程师，也写给需要在离线状态下画图的 agent。
 
-**CLI 不是必须的。** 大多数时候，读完 [skill](/skills/textchart/) 的 agent 自己就能画——输出本来就是文本，不用装二进制。CLI 真正值钱的地方在模型不在场的时候：每次都要同一张图，数字来自流水线，以及文档本身就是干活的单位。
+不必装二进制。输出本来就是文本，读完 [skill](/skills/textchart/) 的 agent 自己就能画。二进制管模型不在场的那几种情况。
 
 ## 下面这些，全是字符
 
@@ -163,8 +163,8 @@ $ textchart kinds                                              # 十四种形式
 $ textchart validate demos/gonet-code-stats.json               # 只校验，不画
 ```
 
-> 一个二进制，不带任何运行时依赖。当前版本 v0.5.0，发布在 [crates.io](https://crates.io/crates/textchart)，另有 NuGet 工具包与 GitHub release 压缩包。
+> 一个二进制，不带任何运行时依赖。当前版本 v0.5.1，发布在 [crates.io](https://crates.io/crates/textchart)，另有 NuGet 工具包与 GitHub release 压缩包。
 
-而且你什么都不用装：读完 [skill](/skills/textchart/) 的 agent 自己就能画。CLI 的价值集中在三处——每次都要同一张图（模型现画的形状会飘）、数字来自流水线（CI、发版脚本、cron 得有人替它画）、文档本身是干活的单位（一份 JSON，好几个后端都读它）。
+二进制的价值集中在三处：每次都要同一张图（模型现画的形状会飘）、数字来自流水线（CI、发版脚本、cron 得有人替它画）、文档本身是干活的单位（一份 JSON，好几个后端都读它）。
 
 ## 文档

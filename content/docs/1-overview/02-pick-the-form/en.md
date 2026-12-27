@@ -16,9 +16,9 @@ sheet, plus the table you fall back on when none of them fits.
 
 You have a set of numbers. Before you go looking for a charting library, **ask what the numbers are**: a few amounts to rank? One whole made of parts? A series over time? Two measures that might relate?
 
-The shape decides the form. Fourteen forms, grouped below by the shape of the data they fit. Every block on this page is the character backend's own output, not a hand-placed sample — the site build re-runs the backend and compares snapshots, so the chart on the page is what the binary draws today.
+The shape decides the form. textchart has fourteen of them, grouped below by the data shape each one fits. Every block on this page comes out of the character backend itself — the site build re-runs the backend and compares snapshots, so what you see is what the binary draws today.
 
-> Each form is expanded in [the next chapter](/docs/visualizations/all-forms/): what it looks like, the rules the backend obeys, and when not to use it. The same forms drawn **with emoji** are in [the emoji chapter](/docs/visualizations/emoji/). ASCII structure diagrams have their own: [the structure chapter](/docs/visualizations/structure/).
+> Every form gets a chapter of its own: [the next chapter](/docs/visualizations/all-forms/) covers what it looks like, the rules the backend obeys, and when not to use it. The same forms drawn **with emoji**: [the emoji chapter](/docs/visualizations/emoji/). ASCII structure diagrams: [the structure chapter](/docs/visualizations/structure/).
 
 <div class="gallery">
   <a class="gallery-cell" href="/docs/visualizations/all-forms/#a-few-numbers-ranked">
@@ -98,7 +98,7 @@ The shape decides the form. Fourteen forms, grouped below by the shape of the da
 | the spread of one measure | `boxplot` | `--row LABEL=MIN,Q1,MED,Q3,MAX` | `rows` |
 | two measures, one position | `quadrant` | `--item NAME=X,Y,VALUE` `--group NAME` | `items` |
 
-A flag value splits at the first `=`, and what follows splits on commas — so a label may contain commas of its own. `textchart kinds` prints the fourteen names, and the [first-chart page](/docs/overview/first-chart/) lists the nine options every form shares.
+A flag value splits at the first `=`; what follows splits on commas, so a label may carry commas of its own. `textchart kinds` prints the fourteen names. The [first-chart page](/docs/overview/first-chart/) lists the nine options every form shares.
 
 ## The catch: what each form insists on
 
@@ -119,7 +119,7 @@ A flag value splits at the first `=`, and what follows splits on commas — so a
 | `boxplot` | min / q1 / med / q3 / max all get numbers — the box itself is only a shape | the sample is too small to have meaningful quartiles |
 | `quadrant` | `x` runs from 0 at the left edge to 1 at the right, `y` from 0 at the bottom to 1 at the top, and the grid is 15 columns by 9 rows unless the document sets `width` and `height`; the symbol marks "there is something here", the colour block says how big it is; the labels sit in two layers, above the chart and below it — not four sides, because a label beside the chart has to be padded to the widest label on that side, and wide characters make that padding wrong — and each label sits where its own item is, moving to the next line when two of them would collide | more than twenty points (the grid cannot hold them), or the reader wants exact coordinates |
 
-A line is the easiest shape to get wrong — it has to carry a slope, and a slope is information. A hand-rolled line chart was tried in this project and abandoned: uglier than the library, and its numbers were off. So the **asciigraph algorithm was ported into this CLI** (MIT; the original is the JavaScript `asciichart`) — the interpolation, the grid, the box-drawing transitions, none of it rewritten. After the port the output is character-for-character the same as the original, and a test holds it there.
+A line is the easiest shape to get wrong. It has to carry a slope, and a slope is information. This project tried a hand-rolled line chart and dropped it: uglier than the library, and its numbers were off. So the **asciigraph algorithm was ported into this CLI** (MIT; the original is the JavaScript `asciichart`) — the interpolation, the grid, the box-drawing transitions, none of it rewritten. The port matches the original character for character, and a test holds it there.
 
 ## One example, end to end
 
@@ -135,11 +135,11 @@ dev  ███████████████████░░░░░   
 test ████████████████████████     12,841   55.8%
 ```
 
-The number on the right of the bar is not decoration — it is the only exact information in the chart.
+The number on the right of the bar is the only exact information in the chart. The bar itself is the decoration.
 
 ## When no form fits: use a table
 
-The most common shape of all is not a chart at all: **the table carries the exact values, the characters in the cell carry the proportion**.
+Some datasets want no chart at all: **the table carries the exact values, the characters in the cell carry the proportion**.
 
 | language | lines | share | |
 |---|---|---|---|
@@ -151,7 +151,7 @@ The most common shape of all is not a chart at all: **the table carries the exac
 
 Data: {{datalink:repo-langs}}
 
-**Why this is the cheapest form**: a table should carry exact values anyway, and one cell adds a sense of proportion, so the reader does not have to cross-reference two places. **The cell holds only the shape; the numbers have their own columns** — an emoji is two cells wide, so the cell's width is the shape's width: `--cell` prints the bar glyphs and nothing else, in an area 16 cells wide, which is eight emoji.
+**Why this is the cheapest form**: a table has to carry exact values anyway, so one extra cell can add the proportion without sending the reader to a second place. **The cell holds only the shape; the numbers stay in their own columns.** An emoji is two cells wide, so the cell's width is the shape's width: `--cell` prints the bar glyphs and nothing else, in an area 16 cells wide — that is eight emoji.
 
 ```console
 $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
@@ -162,9 +162,9 @@ $ textchart apply demos/gonet-code-stats.json --mode emoji --cell
 
 ## And when the reader needs a scale
 
-**Need interaction or a scale: use SVG.** [draw](https://x-cmd.com/draw) reads the same document; the two are not either/or — one data, two exits. The boundary is spelled out in [the limits chapter](/docs/limits/when-to-use-svg/).
+**Need interaction or a scale: use SVG.** [draw](https://x-cmd.com/draw) reads the same document, so you are choosing between two exits from one set of data, not between two tools. The boundary is spelled out in [the limits chapter](/docs/limits/when-to-use-svg/).
 
-Draw the same fact once. A bar in a table and an SVG chart saying the same thing read as two different facts, and the reader starts looking for the discrepancy.
+Draw the same fact once. A bar in a table and an SVG chart saying the same thing read as two different facts, and the reader goes looking for the discrepancy.
 
 > The full field list is in [`spec/README.md`](https://github.com/textchart/textchart/blob/main/spec/README.md); runnable examples are in [`demos/`](https://github.com/textchart/textchart/tree/main/demos).
 
@@ -172,19 +172,19 @@ Draw the same fact once. A bar in a table and an SVG chart saying the same thing
 
 ### How do I choose between a bar and a stacked bar?
 
-Ask whether the reader wants a **ranking** (which amount is bigger) or a **composition** (what these parts make of the whole). A bar ranks, a stacked bar shows one whole; a stacked bar with three parts is a ranking you have to read sideways.
+Ask what the reader is after: a **ranking** (which amount is bigger) or a **composition** (what these parts make of the whole). A bar ranks. A stacked bar shows one whole, and a stacked bar of three parts is a ranking you have to read sideways.
 
 ### A sparkline or a line chart?
 
-A sparkline is a shape with no scale, so it earns its place as **one column of a table** — one row per object, one column per trend. A line chart is a chart: it has an axis, a scale and a title. Use the line chart when the reader has to read a value, the sparkline when they only have to compare shapes.
+A sparkline is a shape with no scale, so it earns its place as **one column of a table** — one row per object, one column per trend. A line chart is a chart: axis, scale, title. Reach for the line chart when the reader has to read a value; the sparkline is enough when they only compare shapes.
 
 ### What if my data does not fit any of the fourteen?
 
-Make a table. A character chart is a shape, not a store of values; if the reader wants the numbers, the numbers belong in columns, and a bar in the cell gives them the proportion for free.
+Make a table. A character chart draws a shape; it does not store values. Numbers the reader wants belong in columns, and a bar in the cell hands them the proportion for free.
 
 ### Can I mix two forms in one picture?
 
-Not in one chart. Two charts side by side are fine — the backend draws one shape per document. What you cannot do is put two shapes in one cell or one row: they would have to share a scale, and there is no scale.
+Not in one chart. Two charts side by side are fine: the backend draws one shape per document. What you cannot do is put two shapes in one cell or one row — they would have to share a scale, and there is no scale.
 
 ### Do I have to learn fourteen commands?
 
